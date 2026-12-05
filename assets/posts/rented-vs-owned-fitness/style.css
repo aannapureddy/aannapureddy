@@ -1,0 +1,24 @@
+/* Ledger-style comparison table: reads like a balance sheet */
+.layout-post table.ledger {
+  font-variant-numeric: tabular-nums;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2.9em, color-mix(in oklab, var(--accent) 6%, transparent) 2.9em 3em);
+  border-top: 3px solid;
+  border-image: var(--gradient) 1;
+}
+.layout-post table.ledger th {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .78em;
+  color: var(--accent-ink);
+  border-bottom-color: var(--accent-ink);
+}
+.layout-post table.ledger td:first-child {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: .85em;
+  color: var(--fg);
+  border-right: 1px dashed var(--line);
+}
+.layout-post table.ledger td:nth-child(2) { border-right: 1px solid var(--line); }
+.layout-post table.ledger tr:hover td { background: color-mix(in oklab, var(--accent-2) 8%, transparent); }
