@@ -1,0 +1,33 @@
+/* The body ledger: green = owned (lifting), ember = rented (running). */
+.layout-post .compare__side--left {
+  border-color: color-mix(in oklab, var(--accent-2) 45%, var(--line));
+  background: color-mix(in oklab, var(--accent-2) 7%, var(--surface));
+}
+.layout-post .compare__side--left .compare__title {
+  color: color-mix(in oklab, var(--accent-2) 72%, var(--ink-base));
+}
+.layout-post .compare__arrow {
+  font-size: 0;
+}
+.layout-post .compare__arrow::after {
+  content: "vs";
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.layout-post .stat__value { white-space: nowrap; }
+
+/* Timeline: even label column; the one "owned" entry turns green. */
+@media (min-width: 561px) {
+  .layout-post .timeline li { grid-template-columns: 6.5rem 1fr; }
+}
+.layout-post .timeline li:last-child::before { border-color: var(--accent-2); }
+.layout-post .timeline li:last-child .timeline__when {
+  color: color-mix(in oklab, var(--accent-2) 72%, var(--ink-base));
+}
+@media (max-width: 640px) {
+  .layout-post .compare__arrow { transform: none !important; }
+}
