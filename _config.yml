@@ -24,6 +24,7 @@ kramdown:
   syntax_highlighter: rouge
 permalink: /:year/:month/:day/:title/
 future: true   # weekly posts are dated "today" in Central time; never skip them
+timezone: America/Chicago   # post URLs/dates follow Central time, matching the filename date
 sass:
   style: compressed
 
