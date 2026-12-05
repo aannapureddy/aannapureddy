@@ -81,7 +81,7 @@
   &--type &__grain { opacity: .08; mix-blend-mode: multiply; }
   &--type &__title {
     background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
-    padding-bottom: .08em;
+    padding-bottom: .16em; margin-bottom: -.08em;
   }
   &--type &__issue { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   &--type &__badge { background: var(--bg-2); }
