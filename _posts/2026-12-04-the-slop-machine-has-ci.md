@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "I Built a Slop Machine. It Passed CI."
+title: "I Built a Slop Machine"
 date: 2026-12-04 20:45:00 -0600
 kicker: "Dead internet, green checks"
 subtitle: "Two agents, a Google Doc and a cron expression turn my chatbot conversations into deployed blog posts, with zero humans in the loop. Every check is green. I'm less sure anything is real."
