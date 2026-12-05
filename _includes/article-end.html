@@ -1,0 +1,10 @@
+{%- assign p = include.post -%}
+<footer class="article-end wrap-narrow">
+<div class="divider" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
+{%- if p.tags.size > 0 %}
+<ul class="tags" aria-label="Tags">{% for t in p.tags %}<li>#{{ t }}</li>{% endfor %}</ul>
+{%- endif %}
+{%- if include.permalink %}
+<p class="article-end__link"><a href="{{ p.url | relative_url }}">Permalink to this issue →</a></p>
+{%- endif %}
+</footer>

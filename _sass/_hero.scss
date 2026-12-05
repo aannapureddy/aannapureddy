@@ -1,0 +1,122 @@
+// Full-bleed hero. Variants: mesh (default) | gradient | image | type.
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: clamp(30rem, 82vh, 54rem);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: clamp(5rem, 12vh, 9rem) 0 clamp(3rem, 8vh, 5.5rem);
+  color: #fff;
+  background: #0b0a10;
+
+  &__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+
+  &__grain {
+    position: absolute; inset: -50%; opacity: .22; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  &__inner { position: relative; animation: hero-in 1s var(--ease) both; }
+
+  &__kicker {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 1.25rem;
+    font-family: var(--font-mono); font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  }
+  &__issue {
+    padding: .35rem .7rem; border-radius: 999px;
+    background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .28);
+    backdrop-filter: blur(8px);
+  }
+  &__dot { opacity: .6; }
+
+  &__title {
+    margin: 0; max-width: 16ch;
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(2.75rem, 1rem + 7.2vw, 7.75rem); line-height: .94; letter-spacing: -.035em;
+    font-variation-settings: "SOFT" 60, "WONK" 1, "opsz" 144;
+    text-wrap: balance;
+    a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 .06em no-repeat; transition: background-size .5s var(--ease); }
+    a:hover { background-size: 100% .06em; }
+  }
+
+  &__subtitle {
+    margin: 1.5rem 0 0; max-width: 46ch;
+    font-family: var(--font-body); font-size: clamp(1.15rem, 1rem + .8vw, 1.6rem); line-height: 1.4;
+    opacity: .92; text-wrap: pretty;
+  }
+
+  &__meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: 2rem 0 0;
+    font-family: var(--font-ui); font-size: .9rem; font-weight: 500; opacity: .88;
+  }
+  &__badge { padding: .2rem .6rem; border-radius: 999px; background: rgb(255 255 255 / .14); }
+
+  &__scroll {
+    position: absolute; right: var(--gutter); bottom: 1.75rem;
+    display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / .35); color: #fff;
+    animation: bob 2.4s ease-in-out infinite;
+    &:hover { background: rgb(255 255 255 / .12); }
+  }
+
+  // --- mesh: drifting blurred blobs in the post's accents
+  &--mesh &__bg { background: radial-gradient(120% 90% at 10% 110%, color-mix(in oklab, var(--accent-2) 55%, #0b0a10), #0b0a10 60%); }
+
+  &--gradient &__bg {
+    background:
+      radial-gradient(80% 120% at 100% 0%, color-mix(in oklab, var(--accent-2) 90%, white) 0, transparent 55%),
+      linear-gradient(135deg, var(--accent) 0%, var(--accent-mix) 45%, var(--accent-2) 100%);
+  }
+  &--gradient .blob { display: none; }
+
+  &--image &__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); animation: kenburns 24s ease-in-out infinite alternate; }
+  &--image &__bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgb(8 7 12 / .15) 0%, rgb(8 7 12 / .35) 45%, rgb(8 7 12 / .88) 100%),
+      linear-gradient(90deg, color-mix(in oklab, var(--accent) 35%, transparent), transparent 60%);
+  }
+
+  // --- type: editorial, on-page background with an enormous outlined issue number
+  &--type { background: var(--bg); color: var(--fg); }
+  &--type &__bg { background: radial-gradient(60% 60% at 85% 20%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%), var(--bg); }
+  &--type &__grain { opacity: .08; mix-blend-mode: multiply; }
+  &--type &__title {
+    background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-bottom: .16em; margin-bottom: -.08em;
+  }
+  &--type &__issue { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  &--type &__badge { background: var(--bg-2); }
+  &--type &__scroll { border-color: var(--line); color: var(--fg); }
+  &__numeral {
+    position: absolute; right: -2vw; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-display); font-weight: 900; font-size: clamp(16rem, 42vw, 40rem); line-height: .8;
+    color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--accent) 45%, transparent);
+    letter-spacing: -.06em; user-select: none;
+  }
+}
+
+.blob {
+  position: absolute; border-radius: 50%; filter: blur(70px); opacity: .9; will-change: transform;
+  &--1 { width: 55vmax; height: 55vmax; left: -15vmax; top: -20vmax; background: var(--accent); animation: drift-1 22s ease-in-out infinite alternate; }
+  &--2 { width: 45vmax; height: 45vmax; right: -12vmax; top: 5vmax; background: var(--accent-2); animation: drift-2 26s ease-in-out infinite alternate; }
+  &--3 { width: 30vmax; height: 30vmax; left: 35%; bottom: -15vmax; background: color-mix(in oklab, var(--accent) 60%, #ffd166); opacity: .65; animation: drift-3 30s ease-in-out infinite alternate; }
+}
+
+// Smaller hero used by standalone pages (About, Archive, 404).
+.page-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(4rem, 10vw, 7rem) 0 clamp(2.5rem, 6vw, 4rem);
+  border-bottom: 1px solid var(--line);
+  &__bg { position: absolute; inset: 0; z-index: -1; opacity: .35; .blob { filter: blur(90px); } }
+  &__title {
+    margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -.03em; line-height: 1;
+    font-size: clamp(2.75rem, 1.5rem + 5vw, 5.5rem); font-variation-settings: "SOFT" 60, "WONK" 1;
+  }
+  &__subtitle { margin: 1rem 0 0; color: var(--fg-2); font-size: 1.25rem; max-width: 50ch; }
+}
+
+@keyframes hero-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@keyframes drift-1 { to { transform: translate(18vw, 10vh) scale(1.15); } }
+@keyframes drift-2 { to { transform: translate(-14vw, 14vh) scale(.9); } }
+@keyframes drift-3 { to { transform: translate(-10vw, -12vh) scale(1.2); } }
+@keyframes kenburns { to { transform: scale(1.12) translate(-1.5%, -1%); } }

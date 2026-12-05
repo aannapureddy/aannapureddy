@@ -1,0 +1,57 @@
+// Design tokens. Accent colors come from per-post front matter via --accent / --accent-2
+// (set on <body> and on each card), so every issue gets its own identity.
+:root {
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --accent: #ff4d6d;
+  --accent-2: #7b2ff7;
+  --ink-base: black;
+
+  --measure: 68ch;
+  --wrap: 1200px;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --radius: 18px;
+  --radius-sm: 10px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  --bg: #fbf8f3;
+  --bg-2: #f3eee5;
+  --surface: #ffffff;
+  --fg: #17140f;
+  --fg-2: #3b362e;
+  --muted: #6e675c;
+  --line: #e6dfd2;
+  --code-bg: #15131b;
+  --shadow: 0 1px 2px rgb(23 20 15 / .06), 0 12px 32px -12px rgb(23 20 15 / .18);
+  color-scheme: light;
+}
+
+// Derived accent tokens must be (re)computed wherever --accent is overridden,
+// otherwise they would keep the :root defaults.
+body, .card, .archive__list li, [data-accent] {
+  --accent-mix: color-mix(in oklab, var(--accent) 50%, var(--accent-2));
+  --gradient: linear-gradient(120deg, var(--accent), var(--accent-2));
+  --accent-ink: color-mix(in oklab, var(--accent) 72%, var(--ink-base));
+}
+
+@mixin dark {
+  --bg: #0d0c11;
+  --bg-2: #15141b;
+  --surface: #1a1921;
+  --fg: #f2eee7;
+  --fg-2: #d3cdc3;
+  --muted: #9d968b;
+  --line: #2b2933;
+  --code-bg: #0a090d;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 16px 40px -16px rgb(0 0 0 / .7);
+  --ink-base: white;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include dark; }
+}
+:root[data-theme="dark"] { @include dark; }

@@ -1,0 +1,11 @@
+// Rouge syntax colors (code blocks always sit on a dark panel).
+.highlight {
+  .c, .ch, .cd, .cm, .cpf, .c1, .cs { color: #7d7891; font-style: italic; }
+  .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow { color: #ff7ab2; }
+  .s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss { color: #9ef0b4; }
+  .m, .mb, .mf, .mh, .mi, .il, .mo { color: #ffc56d; }
+  .na, .nb, .bp, .nc, .no, .nd, .ni, .ne, .nf, .fm, .nl, .nn, .nt { color: #8ec5ff; }
+  .nv, .vc, .vg, .vi, .vm { color: #d6b4ff; }
+  .o, .p { color: #c9c4d6; }
+  .gi { color: #9ef0b4; } .gd { color: #ff8a8a; } .err { color: #ff8a8a; }
+}

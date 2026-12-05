@@ -1,0 +1,15 @@
+.timeline {
+  list-style: none; padding: 0 !important; margin: 1em 0 2em !important; position: relative;
+  &::before { content: ""; position: absolute; left: .45rem; top: .5rem; bottom: .5rem; width: 2px; background: var(--gradient); border-radius: 2px; }
+  li {
+    position: relative; display: grid; grid-template-columns: minmax(5rem, auto) 1fr; gap: 1rem; padding: 0 0 1.2rem 2rem !important; margin: 0 !important;
+    &::marker { content: none; }
+    &::before {
+      content: ""; position: absolute; left: 0; top: .45em; width: 1rem; height: 1rem; border-radius: 50%;
+      background: var(--bg); border: 3px solid var(--accent);
+    }
+  }
+  &__when { font-family: var(--font-mono); font-weight: 600; font-size: .85em; color: var(--accent-ink); padding-top: .2em; }
+  &__what { color: var(--fg-2); }
+  @media (max-width: 560px) { li { grid-template-columns: 1fr; gap: .1rem; } }
+}

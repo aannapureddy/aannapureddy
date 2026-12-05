@@ -1,0 +1,5 @@
+{%- comment -%}
+Oversized opening paragraph with drop cap. text is Markdown.
+{% include components/lede.html text="The first paragraph, set large." %}
+{%- endcomment -%}
+<p class="lede">{{ include.text | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>

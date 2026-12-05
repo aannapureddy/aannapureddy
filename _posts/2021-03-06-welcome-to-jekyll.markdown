@@ -3,6 +3,12 @@ layout: post
 title:  "Welcome to My Site!"
 date:   2021-03-06 10:56:08 -0600
 categories: personal update
+kicker: "Hello, world"
+subtitle: "Where this whole thing started: a tiny Jekyll site, a blank page, and a promise to build things for fun."
+accent: "#ffb000"
+accent_2: "#ff4d6d"
+hero_style: gradient
+tags: [personal, jekyll]
 ---
 
 Welcome to my personal site! This is where I'll be sharing thoughts, projects, and whatever else I find interesting.

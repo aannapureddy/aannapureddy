@@ -1,0 +1,6 @@
+.figure {
+  margin: 1em 0 2em !important;
+  img { display: block; width: 100%; border-radius: var(--radius); box-shadow: var(--shadow); }
+  &.full img { border-radius: 0; }
+  figcaption { margin-top: .75rem; font-family: var(--font-ui); font-size: .85rem; color: var(--muted); text-align: center; }
+}

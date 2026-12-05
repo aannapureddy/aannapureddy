@@ -1,0 +1,5 @@
+{%- comment -%}
+Big, gradient pull quote that breaks out of the text column.
+{% include components/pull-quote.html quote="..." cite="Optional attribution" %}
+{%- endcomment -%}
+<figure class="pull-quote wide"><blockquote><p>{{ include.quote | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p></blockquote>{% if include.cite %}<figcaption>— {{ include.cite }}</figcaption>{% endif %}</figure>

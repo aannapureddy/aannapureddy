@@ -1,0 +1,7 @@
+{%- comment -%}
+Boxed aside. type: note | tip | warn | idea (default note). body is Markdown.
+{% include components/callout.html type="tip" title="Why it matters" body="Markdown **works** here." %}
+{%- endcomment -%}
+{%- assign type = include.type | default: "note" -%}
+{%- case type -%}{%- when "tip" -%}{%- assign icon = "✓" -%}{%- when "warn" -%}{%- assign icon = "!" -%}{%- when "idea" -%}{%- assign icon = "✦" -%}{%- else -%}{%- assign icon = "i" -%}{%- endcase -%}
+<aside class="callout callout--{{ type }}"><span class="callout__icon" aria-hidden="true">{{ icon }}</span><div class="callout__content">{% if include.title %}<p class="callout__title">{{ include.title }}</p>{% endif %}{{ include.body | markdownify | replace: "\n", " " }}</div></aside>

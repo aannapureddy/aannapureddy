@@ -1,0 +1,5 @@
+{%- comment -%}
+Side-by-side before/after (or this/that) cards. Each body is Markdown.
+{% include components/compare.html left_title="Before" left="Manual deploys" right_title="After" right="Push to main, done" %}
+{%- endcomment -%}
+<div class="compare wide"><div class="compare__side compare__side--left"><p class="compare__title">{{ include.left_title | default: "Before" }}</p>{{ include.left | markdownify | replace: "\n", " " }}</div><div class="compare__arrow" aria-hidden="true">→</div><div class="compare__side compare__side--right"><p class="compare__title">{{ include.right_title | default: "After" }}</p>{{ include.right | markdownify | replace: "\n", " " }}</div></div>

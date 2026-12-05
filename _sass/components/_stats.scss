@@ -1,0 +1,13 @@
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem;
+  margin: 1em 0 2em !important;
+}
+.stat {
+  display: flex; flex-direction: column; gap: .4rem; padding: 1.4rem 1.3rem; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+  &__value {
+    font-family: var(--font-display); font-weight: 900; font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem); line-height: 1; letter-spacing: -.04em;
+    background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  &__label { font-family: var(--font-ui); font-size: .9rem; line-height: 1.4; color: var(--muted); }
+}

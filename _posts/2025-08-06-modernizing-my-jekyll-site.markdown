@@ -3,11 +3,17 @@ layout: post
 title: "Modernizing My 4-Year-Old Jekyll Site"
 date: 2025-08-06 12:00:00 -0600
 categories: [jekyll, github-pages, modernization]
+kicker: "Under the hood"
+subtitle: "Four years of dust, one weekend, and a CI pipeline that finally tests things before they go live."
+accent: "#00c2a8"
+accent_2: "#3a5bff"
+hero_style: mesh
+tags: [jekyll, github-pages, ci]
 ---
 
-## The Journey Begins
-
 Four years ago, I created this Jekyll site as a way to explore Ruby and static site generation. It sat dormant, using outdated configurations and missing modern deployment practices. Recently, I decided to bring it up to current standards and make it production-ready.
+
+{% include components/stats.html items="4 yrs|of dormant config;0|manual deploy steps left;1|push to go live" %}
 
 ## What I Modernized
 
@@ -76,6 +82,8 @@ github_username: aannapureddy
 - **Bundler**: Latest version with cross-platform support
 - **Gems**: All dependencies updated to current stable versions
 
+{% include components/compare.html left_title="Before" left="Manual deploys, no tests, and a `Gemfile` that only worked on one laptop." right_title="After" right="Push to `main`, CI builds and tests, and Pages deploys automatically." %}
+
 ## Results
 
 ### ✅ **What Works Now**
@@ -100,6 +108,8 @@ The biggest challenge was resolving platform-specific issues between macOS devel
 
 ### **Testing is Essential**
 Adding comprehensive testing caught several issues early and ensures the site remains stable as it evolves. The testing suite provides confidence for future changes.
+
+{% include components/pull-quote.html quote="Adding testing caught several issues early, and it gives me confidence for every future change." %}
 
 ### **Modern Tools Save Time**
 Upgrading to current versions and modern deployment practices eliminated manual steps and reduced the chance of deployment errors.

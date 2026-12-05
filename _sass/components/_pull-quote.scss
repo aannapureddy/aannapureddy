@@ -1,0 +1,16 @@
+.pull-quote {
+  margin: 1.5em 0 2em !important; padding: 0; position: relative; text-align: center;
+  blockquote { margin: 0; padding: 0; border: 0; font-style: normal; }
+  p {
+    margin: 0; font-family: var(--font-display); font-weight: 700; font-style: italic;
+    font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1.12; letter-spacing: -.02em;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-wrap: balance;
+  }
+  &::before {
+    content: "“"; display: block; height: .55em; font-family: var(--font-display); font-size: 6rem; line-height: 1;
+    color: color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+  figcaption { margin-top: 1rem; font-family: var(--font-ui); font-size: .9rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+}

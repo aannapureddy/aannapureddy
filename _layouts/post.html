@@ -1,0 +1,16 @@
+---
+layout: default
+---
+{%- include hero.html post=page -%}
+<article class="article" id="article">
+<div class="prose">
+{{ content }}
+</div>
+{%- include article-end.html post=page -%}
+</article>
+{%- if page.previous or page.next -%}
+<nav class="post-nav wrap" aria-label="More issues">
+{%- if page.previous -%}<a class="post-nav__link post-nav__link--prev" href="{{ page.previous.url | relative_url }}"><span>← Previous issue</span><strong>{{ page.previous.title }}</strong></a>{%- else -%}<span></span>{%- endif -%}
+{%- if page.next -%}<a class="post-nav__link post-nav__link--next" href="{{ page.next.url | relative_url }}"><span>Next issue →</span><strong>{{ page.next.title }}</strong></a>{%- endif -%}
+</nav>
+{%- endif -%}

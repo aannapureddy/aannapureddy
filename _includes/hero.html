@@ -1,0 +1,26 @@
+{%- assign p = include.post -%}
+{%- assign style = p.hero_style | default: site.theme_defaults.hero_style -%}
+{%- if style == "image" and p.hero_image == nil -%}{%- assign style = "mesh" -%}{%- endif -%}
+{%- assign minutes = p.content | reading_time -%}
+<header class="hero hero--{{ style }}">
+<div class="hero__bg" aria-hidden="true">
+{%- if style == "image" -%}
+{%- if p.hero_image contains "://" -%}{%- assign img = p.hero_image -%}{%- else -%}{%- assign img = p.hero_image | relative_url -%}{%- endif -%}
+<img class="hero__img" src="{{ img }}" alt="">
+{%- elsif style == "type" -%}
+<span class="hero__numeral">{{ p.issue }}</span>
+{%- else -%}
+<span class="blob blob--1"></span><span class="blob blob--2"></span><span class="blob blob--3"></span>
+{%- endif -%}
+<span class="hero__grain"></span>
+</div>
+<div class="hero__inner wrap">
+<p class="hero__kicker"><span class="hero__issue">Issue Nº&nbsp;{{ p.issue }}</span>{% if p.kicker %}<span class="hero__dot" aria-hidden="true">•</span><span>{{ p.kicker }}</span>{% endif %}</p>
+<h1 class="hero__title">{% if include.link %}<a href="{{ p.url | relative_url }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</h1>
+{%- if p.subtitle %}
+<p class="hero__subtitle">{{ p.subtitle }}</p>
+{%- endif %}
+<p class="hero__meta"><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%B %-d, %Y" }}</time><span aria-hidden="true">/</span><span>{{ minutes }} min read</span>{% if p.ai_assisted %}<span aria-hidden="true">/</span><span class="hero__badge" title="Drafted by Claude from the author's notes">✦ Drafted with Claude</span>{% endif %}</p>
+</div>
+<a class="hero__scroll" href="#article" aria-label="Skip to article"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</header>

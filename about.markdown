@@ -1,6 +1,7 @@
 ---
 layout: page
 title: About
+subtitle: "Pronounced aar·jn. Start off strong and sort of just clobber together the end."
 permalink: /about/
 ---
 
@@ -19,13 +20,14 @@ I'm interested in technology, programming, and building things. This site serves
 - Write about things I'm learning
 - Connect with others who share similar interests
 
-## About This Site
+## How this site is made
 
-This site is built with:
-- **Jekyll** - Static site generator
-- **GitHub Pages** - Hosting
-- **Minima theme** - Clean, minimal design
-- **Ruby** - Backend processing
+Every Monday I drop a Google Doc of rough notes into a Drive folder. Every Tuesday an automated pipeline picks up the newest doc and hands it to a Claude agent. The agent writes the finished article, designs that week's look, builds and screenshots the site, and opens a pull request. The pull request merges and deploys itself. Every issue is marked **✦ Drafted with Claude**.
+
+Under the hood:
+- **Jekyll 4**: a static site generator, with a custom design system and a few Ruby plugins
+- **GitHub Actions**: builds, tests, and deploys to **GitHub Pages**
+- **Claude Code**: writes and designs each weekly issue
 
 ## Contact
 

@@ -1,0 +1,6 @@
+{%- comment -%}
+Vertical timeline. items = "when|what" pairs separated by ";".
+{% include components/timeline.html items="2021|Built the first version;2025|Modernized the stack;2026|Went weekly" %}
+{%- endcomment -%}
+{%- assign items = include.items | split: ";" -%}
+<ol class="timeline">{% for item in items %}{% assign parts = item | split: "|" %}<li><span class="timeline__when">{{ parts[0] | strip }}</span><span class="timeline__what">{{ parts[1] | strip | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span></li>{% endfor %}</ol>
