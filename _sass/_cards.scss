@@ -1,0 +1,65 @@
+// "Previous issues" grid + archive list.
+.issues {
+  margin-top: clamp(4rem, 9vw, 7rem);
+  &__head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    padding-bottom: 1rem; margin-bottom: 2rem; border-bottom: 2px solid var(--fg);
+    h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.75rem); letter-spacing: -.03em; }
+    a { font-family: var(--font-ui); font-weight: 600; text-decoration: none; color: var(--muted); &:hover { color: var(--fg); } }
+  }
+  &__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; }
+}
+
+.card {
+  display: flex; flex-direction: column; overflow: hidden; text-decoration: none;
+  border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease), border-color .3s;
+
+  &:hover { transform: translateY(-6px) rotate(-.3deg); border-color: color-mix(in oklab, var(--accent) 60%, var(--line)); box-shadow: 0 24px 48px -20px color-mix(in oklab, var(--accent) 55%, transparent); }
+
+  &__swatch {
+    position: relative; aspect-ratio: 16 / 8; overflow: hidden;
+    background:
+      radial-gradient(70% 90% at 15% 15%, var(--accent), transparent 70%),
+      radial-gradient(70% 90% at 90% 80%, var(--accent-2), transparent 70%),
+      #0b0a10;
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    &--gradient { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    &--type { background: var(--bg-2); }
+  }
+  &__issue {
+    position: absolute; left: 1rem; bottom: .5rem;
+    font-family: var(--font-display); font-weight: 900; font-size: 3.25rem; line-height: 1; letter-spacing: -.04em; color: #fff;
+    text-shadow: 0 4px 24px rgb(0 0 0 / .25);
+  }
+  &__swatch--type &__issue { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+
+  &__body { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem 1.35rem 1.4rem; flex: 1; }
+  &__kicker { margin: 0; font-family: var(--font-mono); font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+  &__title { margin: 0; font-family: var(--font-display); font-weight: 750; font-size: 1.45rem; line-height: 1.12; letter-spacing: -.02em; color: var(--fg); text-wrap: balance; }
+  &__subtitle { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+  &__meta { margin: auto 0 0; padding-top: .5rem; font-family: var(--font-ui); font-size: .82rem; color: var(--muted); }
+}
+
+.archive {
+  &__year { display: grid; grid-template-columns: 7rem 1fr; gap: 1.5rem; padding: 2rem 0; border-top: 1px solid var(--line);
+    @media (max-width: 640px) { grid-template-columns: 1fr; gap: .5rem; } }
+  .prose &__label, &__label { margin: 0; font-family: var(--font-display); font-size: 2.25rem; font-weight: 800; color: var(--muted); &::before { display: none !important; } }
+  &__list { list-style: none; margin: 0; padding: 0; }
+  &__list li { margin: 0; padding: 0; &::marker { content: none; } }
+  &__list a {
+    display: grid; grid-template-columns: 4rem 1fr auto; align-items: baseline; gap: 1rem;
+    padding: .9rem 0; border-bottom: 1px dashed var(--line); text-decoration: none !important; color: var(--fg) !important;
+    transition: padding .3s var(--ease);
+    &:hover { padding-left: .6rem; }
+    &:hover .archive__title { background-size: 100% 100%; }
+  }
+  &__issue { font-family: var(--font-mono); font-size: .85rem; font-weight: 600; color: var(--accent-ink); }
+  &__title {
+    font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; line-height: 1.2; letter-spacing: -.015em;
+    background: linear-gradient(transparent 62%, color-mix(in oklab, var(--accent) 30%, transparent) 62%) 0 0 / 0 100% no-repeat;
+    transition: background-size .45s var(--ease);
+  }
+  time { font-family: var(--font-ui); font-size: .85rem; color: var(--muted); }
+}

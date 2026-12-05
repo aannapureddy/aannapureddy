@@ -1,0 +1,6 @@
+{%- comment -%}
+Row of big numbers. items = "value|label" pairs separated by ";".
+{% include components/stats.html items="42%|of readers scroll past the fold;3×|faster builds;0|manual deploys" %}
+{%- endcomment -%}
+{%- assign items = include.items | split: ";" -%}
+<div class="stats wide">{% for item in items %}{% assign parts = item | split: "|" %}<div class="stat"><span class="stat__value">{{ parts[0] | strip }}</span><span class="stat__label">{{ parts[1] | strip }}</span></div>{% endfor %}</div>

@@ -1,0 +1,6 @@
+{%- comment -%}
+Image with caption. size: (default column) | wide | full. src may be site-relative or absolute.
+{% include components/figure.html src="/assets/posts/my-slug/chart.png" alt="Describe it" caption="Optional *Markdown* caption" size="wide" %}
+{%- endcomment -%}
+{%- if include.src contains "://" -%}{%- assign src = include.src -%}{%- else -%}{%- assign src = include.src | relative_url -%}{%- endif -%}
+<figure class="figure {{ include.size }}"><img src="{{ src }}" alt="{{ include.alt | escape }}" loading="lazy">{% if include.caption %}<figcaption>{{ include.caption | markdownify | remove: "<p>" | remove: "</p>" | strip }}</figcaption>{% endif %}</figure>

@@ -1,0 +1,16 @@
+---
+layout: default
+---
+{%- assign post = site.posts.first -%}
+{%- if post -%}
+{%- include hero.html post=post link=true -%}
+<article class="article" id="article">
+<div class="prose">
+{{ post.content }}
+</div>
+{%- include article-end.html post=post permalink=true -%}
+</article>
+{%- endif -%}
+{%- if site.posts.size > 1 -%}
+{%- include issues-grid.html title="Previous issues" offset=1 limit=12 -%}
+{%- endif -%}

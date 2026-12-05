@@ -1,0 +1,18 @@
+{%- assign p = include.post -%}
+{%- assign style = p.hero_style | default: site.theme_defaults.hero_style -%}
+{%- assign minutes = p.content | reading_time -%}
+<a class="card" href="{{ p.url | relative_url }}" style="--accent: {{ p.accent | default: site.theme_defaults.accent }}; --accent-2: {{ p.accent_2 | default: site.theme_defaults.accent_2 }};">
+<div class="card__swatch card__swatch--{{ style }}" aria-hidden="true">
+{%- if style == "image" and p.hero_image -%}
+{%- if p.hero_image contains "://" -%}{%- assign img = p.hero_image -%}{%- else -%}{%- assign img = p.hero_image | relative_url -%}{%- endif -%}
+<img src="{{ img }}" alt="" loading="lazy">
+{%- endif -%}
+<span class="card__issue">Nº {{ p.issue }}</span>
+</div>
+<div class="card__body">
+{%- if p.kicker %}<p class="card__kicker">{{ p.kicker }}</p>{% endif %}
+<h3 class="card__title">{{ p.title }}</h3>
+<p class="card__subtitle">{{ p.subtitle | default: p.excerpt | strip_html | truncatewords: 24 }}</p>
+<p class="card__meta"><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%b %-d, %Y" }}</time> · {{ minutes }} min</p>
+</div>
+</a>

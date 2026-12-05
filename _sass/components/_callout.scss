@@ -1,0 +1,19 @@
+.callout {
+  --c: var(--accent);
+  display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start;
+  padding: 1.25rem 1.4rem; border-radius: var(--radius);
+  background: color-mix(in oklab, var(--c) 9%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--c) 30%, var(--line));
+  font-size: .95em;
+
+  &--tip { --c: #10b981; }
+  &--warn { --c: #f59e0b; }
+  &--idea { --c: var(--accent-2); }
+
+  &__icon {
+    display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+    background: var(--c); color: #fff; font-family: var(--font-ui); font-weight: 800; font-size: .95rem;
+  }
+  &__title { margin: .15rem 0 .35rem !important; font-family: var(--font-ui); font-weight: 700; color: var(--fg); font-size: .95rem; letter-spacing: .01em; }
+  &__content p { margin: 0 0 .6em; } &__content p:last-child { margin-bottom: 0; }
+}
