@@ -23,6 +23,7 @@ kramdown:
   input: GFM
   syntax_highlighter: rouge
 permalink: /:year/:month/:day/:title/
+future: true   # weekly posts are dated "today" in Central time; never skip them
 sass:
   style: compressed
 
