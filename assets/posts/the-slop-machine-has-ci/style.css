@@ -1,0 +1,71 @@
+/* Issue Nº 4: "I Built a Slop Machine. It Passed CI."
+   CRT scanlines on the hero, a restrained RGB-split glitch on the title,
+   and phosphor-terminal styling for the ASCII diagrams (```text fences). */
+
+/* --- hero: scanlines + a slow vertical "refresh" band */
+.layout-post .hero__bg::before,
+.layout-home .hero__bg::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / .045) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: overlay;
+}
+.layout-post .hero__bg::after,
+.layout-home .hero__bg::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: -30%; height: 30%; z-index: 2; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgb(15 164 122 / .10), transparent);
+  animation: slop-refresh 7s linear infinite;
+}
+@keyframes slop-refresh { to { transform: translateY(440%); } }
+
+/* --- hero title: chromatic aberration that occasionally slips */
+.layout-post .hero__title,
+.layout-home .hero__title {
+  text-shadow:
+    -2px 0 rgb(15 164 122 / .75),
+     2px 0 rgb(124 58 237 / .75);
+  animation: slop-glitch 6s steps(1, end) infinite;
+}
+@keyframes slop-glitch {
+  0%, 91%, 100% { text-shadow: -2px 0 rgb(15 164 122 / .75), 2px 0 rgb(124 58 237 / .75); transform: none; }
+  92% { text-shadow: -7px 0 rgb(15 164 122 / .9), 6px 0 rgb(124 58 237 / .9); transform: translateX(3px) skewX(-4deg); }
+  94% { text-shadow: 5px 0 rgb(15 164 122 / .9), -5px 0 rgb(124 58 237 / .9); transform: translateX(-2px); }
+  96% { text-shadow: -1px 0 rgb(15 164 122 / .6), 1px 0 rgb(124 58 237 / .6); transform: none; }
+}
+
+/* --- kicker: blinking terminal cursor */
+.layout-post .hero__kicker > span:last-child::after,
+.layout-home .hero__kicker > span:last-child::after {
+  content: "▋";
+  margin-left: .35em;
+  color: #3ee6ad;
+  animation: slop-blink 1.1s steps(1, end) infinite;
+}
+@keyframes slop-blink { 50% { opacity: 0; } }
+
+/* --- ASCII diagrams: phosphor terminal */
+.layout-post .prose > .language-text pre,
+.layout-home .prose > .language-text pre {
+  background:
+    repeating-linear-gradient(to bottom, rgb(62 230 173 / .035) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 140% at 0% 0%, #0b1f1a, #07090b 70%);
+  color: #6ff5c4;
+  text-shadow: 0 0 6px rgb(62 230 173 / .45);
+  border-top-color: #0fa47a;
+  line-height: 1.45;
+}
+
+/* --- inline code gets a faint phosphor tint */
+.layout-post .prose :not(pre) > code,
+.layout-home .prose :not(pre) > code {
+  border-color: color-mix(in oklab, var(--accent) 30%, var(--line));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-post .hero__bg::after, .layout-home .hero__bg::after { display: none; }
+}
