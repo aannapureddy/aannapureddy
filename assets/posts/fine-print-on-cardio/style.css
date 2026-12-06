@@ -1,0 +1,28 @@
+/* "Fine print": an asterisk mark on section heads and a contract-style compare. */
+.layout-post .article h2::after {
+  content: "*";
+  margin-left: .12em;
+  color: var(--accent-2);
+  font-weight: 400;
+  vertical-align: super;
+  font-size: .6em;
+}
+
+/* The slogan side reads as the crossed-out clause; the fine print side is the amendment */
+.layout-post .compare__side--left {
+  opacity: .78;
+}
+.layout-post .compare__side--left .compare__title {
+  text-decoration: line-through;
+  text-decoration-color: var(--accent-2);
+  text-decoration-thickness: 2px;
+}
+.layout-post .compare__side--right {
+  border-top: 3px solid;
+  border-image: var(--gradient) 1;
+}
+
+/* Stat values in tabular figures so the signed numbers align */
+.layout-post .stat__value {
+  font-variant-numeric: tabular-nums;
+}
