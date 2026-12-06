@@ -1,0 +1,154 @@
+/* Issue: "Twenty-Three Agents, One Roadmap"
+   Hero: a faint tile-grid (the widgets' cartogram motif) over the mesh.
+   Widgets: tile map, spread curve, sound fingerprint. Colours come from the post accents. */
+
+.layout-post, .layout-home {
+  --c1: var(--accent);
+  --c2: var(--accent-2);
+  --c3: #e09a00;
+  --tile-none: color-mix(in oklab, var(--fg) 7%, var(--surface));
+  --tile-other: color-mix(in oklab, var(--fg) 30%, var(--surface));
+}
+
+/* ---- hero: a quiet grid of tiles, like a chart map seen from far away */
+.layout-post .hero--mesh .hero__bg::after,
+.layout-home .hero--mesh .hero__bg::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / .07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / .07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(120% 90% at 70% 40%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(120% 90% at 70% 40%, #000 20%, transparent 75%);
+}
+
+/* ---- widget scaffolding */
+/* once mounted, the stage sizes to its content (min-height only prevents a jump before mount) */
+.layout-post .widget.is-live .widget__stage, .layout-home .widget.is-live .widget__stage { min-height: 0; }
+.layout-post .w-root, .layout-home .w-root { display: grid; gap: .6rem; }
+.layout-post .w-range, .layout-home .w-range { flex: 1 1 180px; min-width: 120px; }
+.layout-post .w-when, .layout-home .w-when { min-width: 11ch; }
+.layout-post .w-play, .layout-home .w-play { min-width: 6.5em; }
+.layout-post .w-info, .layout-home .w-info {
+  margin: 0; min-height: 1.5em; font-size: .85rem; color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+.layout-post .w-info b, .layout-home .w-info b { color: var(--fg); font-weight: 600; }
+.layout-post .w-info span, .layout-home .w-info span { color: var(--muted); }
+.layout-post .w-k, .layout-home .w-k {
+  display: inline-block; margin-right: .4em; padding: .05em .5em; border-radius: 99px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent-ink) !important; background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.layout-post .w-head, .layout-home .w-head { font-size: .9rem; }
+.layout-post .w-legend, .layout-home .w-legend {
+  display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .82rem; color: var(--fg); min-height: 2.6em; align-content: flex-start;
+}
+.layout-post .w-chip, .layout-home .w-chip { display: inline-flex; align-items: center; gap: .4em; }
+.layout-post .w-chip em, .layout-home .w-chip em { font-style: normal; color: var(--muted); }
+.layout-post .sw, .layout-home .sw { width: .8em; height: .8em; border-radius: 3px; flex: none; }
+.layout-post .sw.is-c1, .layout-home .sw.is-c1 { background: var(--c1); }
+.layout-post .sw.is-c2, .layout-home .sw.is-c2 { background: var(--c2); }
+.layout-post .sw.is-c3, .layout-home .sw.is-c3 { background: var(--c3); }
+.layout-post .sw.is-other, .layout-home .sw.is-other { background: var(--tile-other); }
+
+/* ---- tile map */
+.layout-post .tm, .layout-home .tm { width: 100%; height: auto; }
+.layout-post .tm__region, .layout-home .tm__region {
+  font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; fill: var(--muted) !important;
+}
+.layout-post .tm__tile, .layout-home .tm__tile { cursor: pointer; outline: none; }
+.layout-post .tm__tile rect:first-child, .layout-home .tm__tile rect:first-child {
+  fill: var(--tile-none); stroke: transparent; stroke-width: 2.5;
+  transition: fill .25s var(--ease), stroke .25s var(--ease);
+}
+.layout-post .tm__hatch, .layout-home .tm__hatch { display: none; }
+.layout-post .tm__hatch-bg, .layout-home .tm__hatch-bg { fill: var(--tile-none); }
+.layout-post .tm__hatch-line, .layout-home .tm__hatch-line { stroke: var(--muted); stroke-width: 2; }
+.layout-post .tm__code, .layout-home .tm__code {
+  font-size: 12px; font-weight: 600; fill: var(--muted) !important; pointer-events: none; letter-spacing: .02em;
+}
+.layout-post .tm__tile:hover rect:first-child, .layout-home .tm__tile:hover rect:first-child,
+.layout-post .tm__tile:focus-visible rect:first-child, .layout-home .tm__tile:focus-visible rect:first-child { stroke: var(--fg); }
+
+.layout-post .tm__tile.is-other rect:first-child, .layout-home .tm__tile.is-other rect:first-child { fill: var(--tile-other); }
+.layout-post .tm__tile.is-c1 rect:first-child, .layout-home .tm__tile.is-c1 rect:first-child { fill: var(--c1); }
+.layout-post .tm__tile.is-c2 rect:first-child, .layout-home .tm__tile.is-c2 rect:first-child { fill: var(--c2); }
+.layout-post .tm__tile.is-c3 rect:first-child, .layout-home .tm__tile.is-c3 rect:first-child { fill: var(--c3); }
+.layout-post :is(.is-c1, .is-c2, .is-c3, .is-other, .is-on) > .tm__code,
+.layout-home :is(.is-c1, .is-c2, .is-c3, .is-other, .is-on) > .tm__code { fill: #fff !important; }
+
+/* spread states */
+.layout-post .tm__tile.is-wait rect:first-child, .layout-home .tm__tile.is-wait rect:first-child { fill: var(--tile-none); }
+.layout-post .tm__tile.is-none, .layout-home .tm__tile.is-none { opacity: .45; }
+.layout-post .tm__tile.is-on rect:first-child, .layout-home .tm__tile.is-on rect:first-child {
+  fill: color-mix(in oklab, var(--accent-2) var(--mix, 0%), var(--accent));
+}
+.layout-post .tm__tile.is-fresh rect:first-child, .layout-home .tm__tile.is-fresh rect:first-child { stroke: var(--fg); }
+.layout-post .tm__tile.is-censored .tm__hatch, .layout-home .tm__tile.is-censored .tm__hatch { display: block; }
+.layout-post .tm__tile.is-origin rect:first-child, .layout-home .tm__tile.is-origin rect:first-child { stroke: var(--fg); stroke-width: 4; }
+
+/* ---- spread curve */
+.layout-post .w-curve__svg, .layout-home .w-curve__svg { width: 100%; height: auto; }
+.layout-post .cv__axis text, .layout-home .cv__axis text,
+.layout-post .cv__mark text, .layout-home .cv__mark text { font-size: 12px; fill: var(--muted) !important; }
+.layout-post .cv__grid, .layout-home .cv__grid { stroke: var(--line); }
+.layout-post .cv__line, .layout-home .cv__line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.layout-post .cv__area, .layout-home .cv__area { fill: color-mix(in oklab, var(--accent) 14%, transparent); }
+.layout-post .cv__head, .layout-home .cv__head { stroke: var(--fg); stroke-width: 1.5; }
+.layout-post .cv__gline, .layout-home .cv__gline { stroke: var(--accent-2); stroke-dasharray: 4 4; stroke-width: 1.5; }
+.layout-post .cv__half, .layout-home .cv__half { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+
+/* ---- sound fingerprint */
+.layout-post .sp, .layout-home .sp { width: 100%; height: auto; }
+.layout-post .sp__row, .layout-home .sp__row { stroke: var(--line); }
+.layout-post .sp__reg, .layout-home .sp__reg { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; fill: var(--muted) !important; }
+.layout-post .sp__glob, .layout-home .sp__glob { stroke: var(--accent-2); stroke-width: 2; stroke-dasharray: 5 5; }
+.layout-post .sp__globt, .layout-home .sp__globt { font-size: 12px; font-weight: 600; fill: var(--accent-2) !important; }
+.layout-post .sp__axis, .layout-home .sp__axis { font-size: 12px; fill: var(--muted) !important; }
+.layout-post .sp__pt, .layout-home .sp__pt { cursor: pointer; outline: none; }
+.layout-post .sp__pt circle, .layout-home .sp__pt circle {
+  fill: color-mix(in oklab, var(--accent) 80%, var(--surface)); stroke: var(--surface); stroke-width: 1.5;
+}
+.layout-post .sp__pt.is-low circle, .layout-home .sp__pt.is-low circle { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.layout-post .sp__pt.is-sel circle, .layout-home .sp__pt.is-sel circle { fill: var(--fg); stroke: var(--accent); stroke-width: 3; }
+.layout-post .sp__pt:focus-visible circle, .layout-home .sp__pt:focus-visible circle { stroke: var(--fg); stroke-width: 3; }
+.layout-post .sp__lab, .layout-home .sp__lab { font-size: 12.5px; font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+
+.layout-post .w-print, .layout-home .w-print {
+  border-top: 1px solid var(--line); padding-top: .75rem; display: grid; gap: .35rem; font-size: .84rem;
+}
+.layout-post .pr__head, .layout-home .pr__head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.layout-post .pr__pick, .layout-home .pr__pick { display: inline-flex; align-items: center; gap: .3rem; }
+.layout-post .pr__note, .layout-home .pr__note { color: var(--muted); font-size: .8rem; margin-bottom: .2rem; }
+.layout-post .pr__row, .layout-home .pr__row {
+  display: grid; grid-template-columns: 8.5em 1fr 9.5em; align-items: center; gap: .6rem; color: var(--fg-2);
+}
+.layout-post .pr__row.is-cur, .layout-home .pr__row.is-cur { color: var(--fg); font-weight: 600; }
+.layout-post .pr__bar, .layout-home .pr__bar {
+  position: relative; height: .7rem; border-radius: 99px; background: var(--tile-none);
+}
+.layout-post .pr__bar::after, .layout-home .pr__bar::after {
+  content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1.5px; background: var(--accent-2);
+}
+.layout-post .pr__bar i, .layout-home .pr__bar i { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+.layout-post .pr__bar i.up, .layout-home .pr__bar i.up { background: var(--accent); }
+.layout-post .pr__bar i.down, .layout-home .pr__bar i.down { background: color-mix(in oklab, var(--accent) 45%, var(--surface)); }
+.layout-post .pr__v, .layout-home .pr__v { font-family: var(--font-mono); font-size: .78rem; text-align: right; font-variant-numeric: tabular-nums; }
+.layout-post .pr__v em, .layout-home .pr__v em { font-style: normal; color: var(--muted); }
+
+@media (max-width: 560px) {
+  .layout-post .tm__code, .layout-home .tm__code { display: none; }
+  .layout-post .tm__region, .layout-home .tm__region { font-size: 17px; }
+  .layout-post .pr__row, .layout-home .pr__row { grid-template-columns: 6.2em 1fr 7.6em; gap: .4rem; }
+  .layout-post .pr__v, .layout-home .pr__v { font-size: .7rem; }
+  .layout-post .sp__lab, .layout-home .sp__lab { font-size: 13px; }
+  .layout-post .sp__reg, .layout-home .sp__reg { font-size: 12px; }
+  .layout-post .sp__globt, .layout-home .sp__globt, .layout-post .sp__axis, .layout-home .sp__axis { font-size: 12px; }
+  .layout-post .cv__axis text, .layout-home .cv__axis text, .layout-post .cv__mark text, .layout-home .cv__mark text { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-post .tm__tile rect, .layout-home .tm__tile rect { transition: none; }
+}
