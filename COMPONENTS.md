@@ -48,8 +48,31 @@ Put each include on its own line with a blank line before and after. Arguments a
 | Timeline | `{% include components/timeline.html items="2021\|md;2025\|md" %}` |
 | Compare | `{% include components/compare.html left_title="Before" left="md" right_title="After" right="md" %}` |
 | Divider | `{% include components/divider.html %}` |
+| Widget (interactive frame) | `{% include components/widget.html id="name" title="optional" fallback="/assets/posts/<slug>/name.png" alt="..." caption="md" size="wide\|full" height="420" %}` |
 
 Plain Markdown is styled too: `## h2` gets a gradient bar, `<mark>` highlights, `> quotes`, code fences (dark panel), tables, and `---` (ornament).
+
+## Interactive widgets
+`widget.html` renders a framed stage. A post with `custom_js: true` mounts into it from `assets/posts/<slug>/script.js`. The script loads (deferred) on the post page and on the home page while the post is the latest issue.
+
+```js
+(function () {
+  var fig = document.querySelector('[data-widget="name"]');
+  if (!fig) return;                       // the script also runs on the home page
+  var stage = fig.querySelector(".widget__stage");
+  var dataUrl = new URL("data.json", document.currentScript.src); // sibling of script.js, baseurl-safe
+  fetch(dataUrl).then(function (r) { return r.json(); }).then(function (data) {
+    stage.insertAdjacentHTML("beforeend", "<div class='widget__controls'>…</div>");
+    // render SVG/DOM into stage …
+    fig.classList.add("is-live");          // hides the fallback image, shows the "interactive" pill
+  }).catch(function () { /* leave the fallback image */ });
+})();
+```
+
+- Always give a `fallback` screenshot so no-JS readers, feeds and failures still see the figure.
+- The frame styles `button`, `select`, `input`, `input[type=range]`, `.widget__controls` and `.widget__readout`. `button[aria-pressed="true"]` gets the accent gradient. Inline `<svg>` text inherits the theme color.
+- Read colors from CSS (`getComputedStyle(fig).getPropertyValue("--accent")`, or use `currentColor` and `var(--…)` in SVG `style`) so widgets follow the post palette and light/dark.
+- No external requests at runtime. If a library is unavoidable, vendor a pinned, minified build under `assets/posts/<slug>/vendor/`.
 
 ## Extending
 - **One-off flair for a single post:** `assets/posts/<slug>/style.css` and `script.js`. Scope every selector under `.layout-post` or `.layout-home`, or a class you add to the post. Use `var(--accent)`, `var(--accent-2)`, `var(--gradient)` and `var(--accent-ink)` (accent tuned for text). If you set `--accent` on an element yourself, also give it a `data-accent` attribute so the derived tokens recompute.
