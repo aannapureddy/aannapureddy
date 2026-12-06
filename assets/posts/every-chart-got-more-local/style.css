@@ -1,4 +1,4 @@
-/* Issue: "Twenty-Three Agents, One Roadmap"
+/* Issue: "Every Country's Chart Got More Local"
    Hero: a faint tile-grid (the widgets' cartogram motif) over the mesh.
    Widgets: tile map, spread curve, sound fingerprint. Colours come from the post accents. */
 
@@ -78,6 +78,18 @@
 .layout-post .tm__tile.is-c3 rect:first-child, .layout-home .tm__tile.is-c3 rect:first-child { fill: var(--c3); }
 .layout-post :is(.is-c1, .is-c2, .is-c3, .is-other, .is-on) > .tm__code,
 .layout-home :is(.is-c1, .is-c2, .is-c3, .is-other, .is-on) > .tm__code { fill: #fff !important; }
+
+/* shade maps (one value per country) */
+.layout-post .tm__tile.is-shade rect:first-child, .layout-home .tm__tile.is-shade rect:first-child { fill: color-mix(in oklab, var(--sm-c, var(--accent)) var(--p), var(--tile-none)); }
+.layout-post [data-widget="local-map"], .layout-home [data-widget="local-map"] { --sm-c: var(--accent-2); }
+.layout-post .is-dark > .tm__code, .layout-home .is-dark > .tm__code { fill: #fff !important; }
+.layout-post .is-shade:not(.is-dark) > .tm__code, .layout-home .is-shade:not(.is-dark) > .tm__code { fill: var(--fg) !important; }
+.layout-post .sm-legend, .layout-home .sm-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: .78rem; color: var(--muted); }
+.layout-post .sm-ramp, .layout-home .sm-ramp { display: inline-block; width: 9rem; height: .6rem; border-radius: 99px; }
+.layout-post .sm-ramp--c1, .layout-home .sm-ramp--c1 { background: linear-gradient(90deg, var(--tile-none), var(--accent)); }
+.layout-post .sm-ramp--c2, .layout-home .sm-ramp--c2 { background: linear-gradient(90deg, var(--tile-none), var(--accent-2)); }
+.layout-post .sm-none, .layout-home .sm-none { display: inline-flex; align-items: center; gap: .3rem; margin-left: .6rem; }
+.layout-post .sm-none i, .layout-home .sm-none i { width: .8rem; height: .8rem; border-radius: 3px; background: var(--tile-none); opacity: .6; }
 
 /* spread states */
 .layout-post .tm__tile.is-wait rect:first-child, .layout-home .tm__tile.is-wait rect:first-child { fill: var(--tile-none); }

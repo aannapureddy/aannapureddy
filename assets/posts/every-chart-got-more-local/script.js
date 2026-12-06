@@ -1,7 +1,9 @@
-/* Issue: "Twenty-Three Agents, One Roadmap" — three widgets on real explore-spotify data.
+/* Issue: "Every Country's Chart Got More Local" — five widgets on real explore-spotify data.
    1. no1-world   weekly #1 song per country on a tile map, with a week scrubber
-   2. hit-spread  the order in which countries first charted a hit, replayed by day
-   3. sound-print stream-weighted audio features per country vs the Global chart
+   2. local-map   share of each country's streams from songs not on the Global chart, by year
+   3. hit-spread  the order in which countries first charted a hit, replayed by day
+   4. xmas-map    share of December streams from holiday songs, by year
+   5. sound-print stream-weighted audio features per country vs the Global chart
    Vanilla JS, SVG, theme-aware through CSS variables. No network requests besides our JSON. */
 (function () {
   "use strict";
@@ -10,16 +12,6 @@
   const SVGNS = "http://www.w3.org/2000/svg";
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Keep "Twenty-Three" on one line in the hero, so narrow screens don't break at the hyphen.
-  const h1 = document.querySelector(".hero__title");
-  if (h1 && h1.childNodes.length === 1 && h1.textContent.startsWith("Twenty-Three")) {
-    const t = h1.textContent;
-    h1.textContent = "";
-    const keep = document.createElement("span");
-    keep.style.whiteSpace = "nowrap";
-    keep.textContent = "Twenty-Three";
-    h1.append(keep, t.slice("Twenty-Three".length));
-  }
 
   // ---------------------------------------------------------------- shared tile map
   // Hand-made tile cartogram of the 68 Top 200 countries: [column, row].
@@ -480,5 +472,84 @@
       card.querySelector(".pr__pick").appendChild(sel);
     }
     draw();
+  });
+  // ---------------------------------------------------------------- 4/5. one value per country per year
+  // Shared by "local-map" (share of streams from songs not on the Global chart) and
+  // "xmas-map" (share of December streams from holiday songs).
+  function shadeMap(id, cfg) {
+    mount(id, "maps.json", (root, data) => {
+      const years = data.years;
+      const vals = data[cfg.key];
+      let yi = cfg.startYear != null ? years.indexOf(cfg.startYear) : years.length - 1;
+      let picked = null;
+      const bar = h("div", "widget__controls");
+      const btns = years.map((y, i) => {
+        const b = h("button", "", cfg.yearLabel ? cfg.yearLabel(y) : String(y));
+        b.type = "button";
+        b.addEventListener("click", () => { yi = i; render(); });
+        bar.appendChild(b);
+        return b;
+      });
+      const legend = h("div", "sm-legend");
+      legend.innerHTML = `<span>${esc(cfg.lo)}</span><i class="sm-ramp sm-ramp--${cfg.tone}"></i><span>${esc(cfg.hi)}</span>` +
+        `<span class="sm-none"><i></i>no data</span>`;
+      const mapBox = h("div", "w-map");
+      const info = h("p", "w-info");
+      root.append(bar, legend, mapBox, info);
+      const map = tileMap(mapBox, cfg.label, (cc) => { picked = cc; showInfo(); });
+      mapBox.addEventListener("pointerleave", () => { picked = null; showInfo(); });
+      const val = (cc, i = yi) => (vals[cc] ? vals[cc][i] : null);
+
+      function render() {
+        btns.forEach((b, i) => b.setAttribute("aria-pressed", i === yi ? "true" : "false"));
+        for (const cc in map.tiles) {
+          const t = map.tiles[cc], v = val(cc);
+          const p = v == null ? null : Math.round(8 + 92 * Math.min(1, v / cfg.max));
+          t.g.classList.toggle("is-shade", p != null);
+          t.g.classList.toggle("is-none", p == null);
+          t.g.classList.toggle("is-dark", p != null && p >= 55);
+          t.g.style.setProperty("--p", p == null ? "0%" : p + "%");
+          t.g.setAttribute("aria-label", `${NAMES[cc]}: ${v == null ? "no data" : cfg.fmt(v)}`);
+        }
+        showInfo();
+      }
+      function showInfo() {
+        if (picked) {
+          info.innerHTML = cfg.detail(picked, val(picked), years[yi], (i) => val(picked, i), data);
+          return;
+        }
+        const xs = Object.keys(vals).map((cc) => val(cc)).filter((v) => v != null).sort((a, b) => a - b);
+        const med = xs.length ? xs[Math.floor((xs.length - 1) / 2)] * 0.5 + xs[Math.ceil((xs.length - 1) / 2)] * 0.5 : null;
+        info.innerHTML = cfg.summary(years[yi], med, xs.length, data, yi);
+      }
+      render();
+    });
+  }
+  const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+  const pctSmall = (v) => (v < 0.01 ? (v * 100).toFixed(1) + "%" : pct(v));
+
+  shadeMap("local-map", {
+    key: "local", tone: "c2", max: 0.9, startYear: 2017, lo: "0%", hi: "90% local",
+    label: "Share of each country's Top 200 streams from songs not on the Global chart",
+    fmt: (v) => pct(v) + " local",
+    summary: (y, med, n) => `<span class="w-k">${y}</span> In the median country, <b>${pct(med)}</b> of Top 200 streams went to songs that weren't on that week's Global chart <span>(${n} countries)</span>`,
+    detail: (cc, v, y, at) => {
+      const first = [0, 1, 2, 3, 4].map(at).findIndex((x) => x != null);
+      const since = first >= 0 && first < 4 ? ` <span>· ${2017 + first}: ${pct(at(first))}</span>` : "";
+      return `<span class="w-k">${esc(NAMES[cc])}</span> ${v == null ? "no chart that year" : `<b>${pct(v)}</b> local in ${y}`}${since}`;
+    },
+  });
+
+  shadeMap("xmas-map", {
+    key: "xmas", tone: "c1", max: 0.45, startYear: 2020, lo: "0%", hi: "45%+ holiday songs",
+    yearLabel: (y) => "Dec " + y,
+    label: "Share of each country's December Top 200 streams from holiday songs",
+    fmt: (v) => pctSmall(v) + " holiday songs",
+    summary: (y, med, n, data, yi) => `<span class="w-k">December ${y}</span> Global chart: <b>${pct(data.xglobal[yi])}</b> of streams were holiday songs. Median country: <b>${pct(med)}</b>`,
+    detail: (cc, v, y, at, data) => {
+      if (v == null) return `<span class="w-k">${esc(NAMES[cc])}</span> no December chart in ${y}`;
+      const top = data.xtop[cc] && data.xtop[cc][[2017, 2018, 2019, 2020, 2021].indexOf(y)];
+      return `<span class="w-k">${esc(NAMES[cc])}</span> <b>${pctSmall(v)}</b> of December ${y} streams${top ? ` <span>· biggest: ${esc(top)}</span>` : ""}`;
+    },
   });
 })();
