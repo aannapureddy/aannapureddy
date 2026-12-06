@@ -1,0 +1,13 @@
+{%- comment -%}
+Interactive figure: a framed stage that the post's script.js (custom_js: true) mounts into.
+Without JS, or before the script runs, the stage shows the fallback image.
+{% include components/widget.html id="genre-map" title="Genre map · drag to explore" fallback="/assets/posts/my-slug/genre-map.png" alt="What the widget shows" caption="Optional *Markdown* caption" size="wide" height="440" %}
+In script.js: document.querySelector('[data-widget="genre-map"] .widget__stage'), then add class "is-live" to the figure.
+{%- endcomment -%}
+{%- assign fallback = include.fallback -%}
+{%- if fallback and fallback contains "://" -%}{%- elsif fallback -%}{%- assign fallback = fallback | relative_url -%}{%- endif -%}
+<figure class="widget {{ include.size }}" data-widget="{{ include.id }}" id="widget-{{ include.id }}" data-accent>
+{%- if include.title %}<div class="widget__bar"><span class="widget__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="widget__title">{{ include.title | escape }}</span><span class="widget__live" aria-hidden="true">interactive</span></div>{% endif -%}
+<div class="widget__stage" style="--widget-h: {{ include.height | default: 420 }}px">{% if fallback %}<img class="widget__fallback" src="{{ fallback }}" alt="{{ include.alt | escape }}" loading="lazy">{% endif %}</div>
+{%- if include.caption %}<figcaption>{{ include.caption | markdownify | remove: "<p>" | remove: "</p>" | strip }}</figcaption>{% endif -%}
+</figure>
