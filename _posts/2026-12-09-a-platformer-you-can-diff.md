@@ -1,6 +1,7 @@
 ---
 title: "A Platformer You Can Diff"
 date: 2026-12-09 23:00:00 -0600
+issue: 7
 kicker: "bear-io · part 1 of 2"
 subtitle: "I built a seven-level Seattle platformer in Rust. All of gameplay is one pure function, every level is a text file, every sprite and every burp comes out of Python, and it ships as one 5 MB file."
 accent: "#3f88c5"
@@ -77,7 +78,7 @@ The game is two Rust crates. `bear-core` is the game: physics, collisions, enemi
   <rect class="dg-box dg-soft" x="10" y="436" width="350" height="94" rx="10"/>
   <text class="dg-h" x="28" y="466">cargo test + the bot</text>
   <text class="dg-t" x="28" y="492">run the real rules headless,</text>
-  <text class="dg-t" x="28" y="516">about 1 µs per 60 Hz step</text>
+  <text class="dg-t" x="28" y="516">no window, no GPU</text>
   <rect class="dg-box dg-soft" x="420" y="436" width="210" height="94" rx="10"/>
   <text class="dg-h" x="436" y="466">bear-io.wasm</text>
   <text class="dg-t" x="436" y="492">5.2 MB, browser</text>
@@ -118,7 +119,7 @@ The game is two Rust crates. `bear-core` is the game: physics, collisions, enemi
   <rect class="dg-box dg-soft" x="2" y="670" width="172" height="86" rx="10"/>
   <text class="dg-h" x="14" y="698">tests + bot</text>
   <text class="dg-s" x="14" y="722">bear-core, headless</text>
-  <text class="dg-s" x="14" y="744">~1 µs per step</text>
+  <text class="dg-s" x="14" y="744">no window, no GPU</text>
   <rect class="dg-box dg-soft" x="186" y="670" width="172" height="86" rx="10"/>
   <text class="dg-h" x="198" y="698">bear-io.wasm</text>
   <text class="dg-s" x="198" y="722">5.2 MB, browser</text>
@@ -223,7 +224,7 @@ Everything ships inside the wasm binary: levels, sprites, audio and the bot's re
 <figcaption id="dg-budget-cap">The three caps at v1.0.0. Music is 90% of the audio, and it's already 8-bit at 11 kHz, so the next level will have to earn its soundtrack.</figcaption>
 </figure>
 
-Speed has a budget too. One simulation step costs about a microsecond in every level, a rounding error next to a 16.7 ms frame. A timing test fails if it ever reaches a millisecond.
+Speed has a budget too. A timing test steps every level and fails if a single simulation step ever costs a millisecond, a small slice of a 60 Hz frame. Today's steps come in far under that.
 
 ## The crash no unit test could see
 
@@ -257,7 +258,7 @@ The cause was in the front end, the half of the code the tests never ran. The sp
 <figcaption id="dg-crash-cap">The effects table had the same bug: 14 slots for what had become 17 projectile kinds.</figcaption>
 </figure>
 
-The arrays fit exactly until the Locks' seal, barnacle crab and pufferfish arrived. From that merge until the fix, the public build crashed on load, about three and a half hours. The core's 642 tests all passed throughout. They test the rules, and the rules were fine. The fix sizes the tables by their lists and adds a test that builds them from the real sprite manifest.
+The arrays fit exactly until the Locks' seal, barnacle crab and pufferfish arrived. From that merge until the fix, the public build crashed on load. The core's 642 tests all passed throughout. They test the rules, and the rules were fine. The fix sizes the tables by their lists and adds a test that builds them from the real sprite manifest.
 
 The bigger fix was a new kind of check. `make smoke` starts the real native game, window and all, and has it play each level's recorded bot run at four times speed, saving eight pictures along the way. Any panic on any frame of any level fails the run. It does all 21 runs (seven levels, three heroes) plus a tour of the menus:
 
@@ -266,7 +267,7 @@ The bigger fix was a new kind of check. `make smoke` starts the real native game
   <figcaption>The eight pictures <code>make smoke</code> saved of one run: the Docks as Murpin, from the title card to the Geoduck's arena. The gallery at the top of this post came from the same runs.</figcaption>
 </figure>
 
-It's slow (a few minutes) and it needs a display, so it isn't a unit test. But it's the only check that runs exactly what a player runs, and it's how I knew v1.0.0 started, played and finished on every level before I tagged it.
+It's slow and it needs a display, so it isn't a unit test. But it's the only check that runs exactly what a player runs, and it's how I knew v1.0.0 started, played and finished on every level before I tagged it.
 
 {% include bear-io-demo.html watch="docks" hero="murpin" height=360 caption="The run in the strip above, live: the game replaying the bot's recording of the Docks as Murpin, the same recording `make smoke` plays in a native window." %}
 

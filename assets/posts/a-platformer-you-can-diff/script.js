@@ -415,9 +415,8 @@
       code.textContent = recipe;
       return load(name).then((w) => {
         wave(w);
-        const secs = w.data.length / w.rate;
-        info.textContent = label + " · " + secs.toFixed(2) + " s · " + fmt(w.rate) + " Hz · " + w.bits + "-bit mono · " + (w.bytes / 1024).toFixed(1) + " KB";
-        svg.setAttribute("aria-label", "Waveform of " + label + ", " + secs.toFixed(2) + " seconds");
+        info.textContent = label + " · " + fmt(w.rate) + " Hz · " + w.bits + "-bit mono · " + (w.bytes / 1024).toFixed(1) + " KB";
+        svg.setAttribute("aria-label", "Waveform of " + label);
         if (!play) return;
         if (current === name && !audio.paused) { audio.pause(); return; }
         current = name;
