@@ -1,0 +1,43 @@
+/* One Sun, One Soil: copper plates and verdigris */
+
+/* Pairs table, styled like an engraved copper plate */
+.layout-post table.pairs {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 3px solid;
+  border-bottom: 3px solid;
+  border-image: var(--gradient) 1;
+  background:
+    linear-gradient(135deg,
+      color-mix(in oklab, var(--accent) 9%, transparent),
+      color-mix(in oklab, var(--accent-2) 7%, transparent));
+}
+.layout-post table.pairs th {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .74em;
+  color: var(--accent-ink);
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.layout-post table.pairs td,
+.layout-post table.pairs th { padding: .55em .7em; }
+.layout-post table.pairs td { border-bottom: 1px dashed color-mix(in oklab, var(--accent) 25%, transparent); }
+.layout-post table.pairs td:nth-child(2) { opacity: .8; }
+.layout-post table.pairs td:last-child {
+  font-weight: 700;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.layout-post table.pairs td:last-child::before {
+  content: "= ";
+  opacity: .55;
+  font-weight: 400;
+}
+@media (max-width: 560px) {
+  .layout-post table.pairs { font-size: .88em; }
+  .layout-post table.pairs td,
+  .layout-post table.pairs th { padding: .45em .4em; }
+}
+
+/* Stats read as stamped plate numbers */
+.layout-post .stats .stat__value { font-variant-numeric: tabular-nums; }
