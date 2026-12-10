@@ -2,7 +2,7 @@
    beyond this post's own files. All data was dumped from the real bear-core simulation.
    1. beam         the bot's beam search over the fish gap, round by round, then its winning line
    2. fish-gap     12,160 human-style tries at the fish gap (wait time x jump pattern)
-   3. ghost-race   all 21 recorded bot runs replayed and raced, with the medal times
+   3. recordings   all 21 recorded bot runs: routes, every move by kind, and the move mix per hero
    4. level-table  the balance table, chartable by column
    5. hut          a Golden Bean hut, roofed (before) and open (shipped), with the bot's results */
 (function () {
@@ -188,9 +188,9 @@
         drawPath(ctx, wx, wy, s, n);
         const px = D.path[(n - 1) * 2] * 2, py = D.path[(n - 1) * 2 + 1] * 2;
         ctx.fillStyle = T.murpin; ctx.fillRect(wx(px - 7), wy(py - 8), 14 * s, 16 * s);
-        const frame = n * 2, mv = D.plan[Math.min(D.plan.length - 1, Math.floor((frame - 1) / 8))];
-        info.innerHTML = "The winning line, replayed: frame <b>" + frame + "</b> of " + D.frames + " (" + (frame / 60).toFixed(1) +
-          " s) · move <b>" + mv + "</b>. Pale bars are fish: in the air, or floating where they land.";
+        const mi = Math.min(D.plan.length - 1, Math.floor((n * 2 - 1) / 8)), mv = D.plan[mi];
+        info.innerHTML = "The winning line, replayed: move <b>" + (mi + 1) + "</b> of " + D.plan.length + ", <b>" + mv +
+          "</b>. Pale bars are fish: in the air, or floating where they land.";
       }
     }
     function drawPath(ctx, wx, wy, s, n) {
@@ -247,7 +247,7 @@
     const key = el("div", "bt-key", root);
     key.innerHTML = '<span><i class="sq" style="background:var(--accent)"></i>crossed</span>' +
       '<span><i class="sq" style="background:var(--accent-2)"></i>share that cross at that wait</span>' +
-      "<span>across: frames waited at the edge (0 to 3.1 s) · down: 128 jump patterns</span>";
+      "<span>across: how long the player waits at the edge, shortest to longest · down: 128 jump patterns</span>";
     let T = tokens(fig), geo = null, hover = null;
     const base = () => "<b>" + fmt(D.ok) + "</b> of " + fmt(D.total) + " tries cross (" + Math.round((100 * D.ok) / D.total) +
       "%). <b>" + D.waits_any + "</b> of " + NW + " waiting times have at least one way across. Hover or tap a cell.";
@@ -281,11 +281,8 @@
       }
       ctx.fillStyle = T.muted; ctx.font = "11px " + T.ui;
       const yA = geo.top + NP * ch + 15;
-      for (const s of [0, 1, 2, 3]) {
-        const x = left + (s * 60 / 2) * cw;
-        ctx.textAlign = s === 0 ? "left" : "center";
-        ctx.fillText(s + " s", Math.min(x, W - 12), yA);
-      }
+      ctx.textAlign = "left"; ctx.fillText("← shorter wait", 2, yA);
+      ctx.textAlign = "right"; ctx.fillText("longer wait →", W - 2, yA);
       ctx.textAlign = "left";
     }
     function pick(ev) {
@@ -295,7 +292,7 @@
       if (w < 0 || w >= NW || row < 0 || row >= NP) { hover = null; info.innerHTML = base(); draw(); return; }
       hover = { w, row };
       const p = order[row], q = pat(p), ok = D.rows[w][p] === "1";
-      info.innerHTML = "Wait <b>" + (w * 2 / 60).toFixed(2) + " s</b>, run up to x = " + q.jx + ", hold the first hop " + q.h1 +
+      info.innerHTML = "Waiting time <b>" + (w + 1) + "</b> of " + NW + ", run up to x = " + q.jx + ", hold the first hop " + q.h1 +
         " frames, pause " + q.d + ", hold the second " + q.h2 + ": <b>" + (ok ? "across" : "in the water") + "</b>. At this wait " +
         perWait[w] + " of " + NP + " patterns cross.";
       draw();
@@ -317,33 +314,64 @@
     draw();
   });
 
-  // ------------------------------------------------------------------ 3. ghost-race
-  const HEROES = [["murpin", "Murpin", "--bt-murpin"], ["spawn", "Spawn", "--bt-spawn"], ["bear", "Bear", "--bt-bear"]];
-  const FACTORS = [["gold", 1.6, "mg"], ["silver", 2.4, "ms"], ["bronze", 3.6, "mb"]];
-  const clock = (s) => Math.floor(s / 60) + ":" + (s % 60).toFixed(1).padStart(4, "0");
-  mount("ghost-race", async (fig, stage) => {
-    const [G, LV] = await Promise.all([getJSON("ghosts.json"), getJSON("levels.json")]);
+  // ------------------------------------------------------------------ 3. recordings
+  const HEROES = [["murpin", "Murpin", "--bt-murpin", "zap"], ["spawn", "Spawn", "--bt-spawn", "binky toss"], ["bear", "Bear", "--bt-bear", "dash"]];
+  // Move bytes 0..11 (crates/core/src/demo.rs MOVES), grouped into six kinds for colour.
+  const MOVE_NAMES = ["Wait", "Right", "Right + Jump", "Jump", "Left", "Left + Jump", "Ability", "Right + Ability", "Jump + Ability", "Duck", "Right + Duck", "Ground-pound"];
+  const KIND_OF = [2, 0, 1, 1, 3, 3, 4, 4, 4, 5, 5, 5];
+  const KINDS = [["run", "run right", "--rc-run", "run"], ["jump", "jump", "--rc-jump", "jump"], ["wait", "wait", "--rc-wait", "wait"],
+    ["back", "go left", "--bt-bad", "left"], ["ability", "ability (X)", "--bt-green", "X"], ["duck", "duck or pound", "--bt-water", "duck"]];
+  mount("recordings", async (fig, stage) => {
+    const [G, LV] = await Promise.all([getJSON("recordings.json"), getJSON("levels.json")]);
     const root = el("div", "bt-root", stage);
     const ctr = el("div", "bt-row", root);
     const sel = el("select", "", ctr);
     sel.setAttribute("aria-label", "Level");
     LV.forEach((l, i) => { const o = el("option", "", sel, i + 1 + " · " + l.name); o.value = l.slug; });
-    const play = button("▶ Race", ctr);
+    const play = button("▶ Replay", ctr);
     const cv = el("canvas", "bt-canvas", root);
     cv.setAttribute("role", "img");
-    const lanes = svgEl("svg", { class: "bt-lanes", role: "img" }, root);
-    lanes.style.width = "100%"; lanes.style.display = "block";
+    const sv = el("canvas", "bt-canvas rc-strips", root);
+    sv.setAttribute("role", "img");
+    sv.tabIndex = 0;
     const info = el("p", "bt-info", root);
     info.setAttribute("aria-live", "polite");
-    let T = tokens(fig), lv = LV[0], t = 0, raf = 0, last = 0;
+    const key = el("div", "bt-key", root);
+    key.innerHTML = KINDS.map(([, label, v]) => '<span><i class="sq" style="background:var(' + v + ')"></i>' + label + "</span>").join("");
+    const mixWrap = el("div", "lvt-wrap", root);
+    const mix = el("table", "lvt rc-mix", mixWrap);
+    let T = tokens(fig), lv = LV[0], cur = -1, hoverHero = -1, raf = 0, last = 0, geo = null;
+    const col = (v) => getComputedStyle(fig).getPropertyValue(v).trim();
 
-    function data() {
-      const d = G[lv.slug];
-      const par = Math.min(...HEROES.map(([h]) => d[h].demo));
-      const fin = HEROES.map(([h]) => d[h].ticks / 60);
-      return { d, par: par / 60, fin, end: Math.max(...fin) };
+    const runs = () => HEROES.map(([h]) => G[lv.slug][h]);
+    const nMoves = (r) => r.m.length;
+    function agree() {
+      const [a, b] = runs();
+      let same = 0;
+      for (let i = 0; i < Math.min(a.m.length, b.m.length); i++) same += a.m[i] === b.m[i];
+      return same;
     }
-    function draw() {
+    function base() {
+      const R = runs(), n = agree();
+      return "<b>" + lv.name + "</b>: " + HEROES.map(([, name], i) => name + " " + fmt(R[i].bytes) + " B").join(", ") +
+        ". Murpin and Spawn press the same key on <b>" + fmt(n) + "</b> of " + fmt(Math.max(nMoves(R[0]), nMoves(R[1]))) + " moves. Hover a strip to see where a move happened.";
+    }
+    function buildMix() {
+      const R = runs();
+      mix.textContent = "";
+      const tr = el("tr", "", el("thead", "", mix));
+      el("th", "", tr, "% of moves").scope = "col";
+      KINDS.forEach(([, label, , short]) => { const th = el("th", "", tr, short); th.scope = "col"; th.title = label; });
+      const tb = el("tbody", "", mix);
+      R.forEach((r, i) => {
+        const c = [0, 0, 0, 0, 0, 0];
+        for (const ch of r.m) c[KIND_OF[parseInt(ch, 16)]]++;
+        const row = el("tr", "", tb);
+        el("td", "", row, HEROES[i][1]);
+        c.forEach((v) => el("td", "", row, Math.round((100 * v) / r.m.length) + "%"));
+      });
+    }
+    function drawMap() {
       const W = root.clientWidth || 600;
       const cols = lv.rows[0].length, nr = lv.rows.length;
       const cw = W / cols, chh = Math.max(cw, 76 / nr);
@@ -359,88 +387,125 @@
           else if (ch === "=") { ctx.fillStyle = T.muted; ctx.fillRect(c * cw, r * chh, cw + 0.4, Math.max(1, chh * 0.35)); }
         }
       }
-      const { d, par, fin } = data();
-      const tick = t * 60, idx = Math.floor(tick / 16);
-      HEROES.forEach(([h, , v], i) => {
-        const p = d[h].p, n = p.length / 2, j = Math.min(n - 1, idx);
-        const col = getComputedStyle(fig).getPropertyValue(v).trim();
-        ctx.strokeStyle = col; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5; ctx.beginPath();
-        for (let q = 0; q <= j; q++) {
-          const x = (p[q * 2] * 4 / TILE) * cw, y = (p[q * 2 + 1] * 4 / TILE) * chh;
-          q ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      const R = runs();
+      const pt = (p, j) => [(p[j * 2] * 4 / TILE) * cw, (p[j * 2 + 1] * 4 / TILE) * chh];
+      HEROES.forEach(([, , v], i) => {
+        const p = R[i].p, n = p.length / 2, c = col(v);
+        const upto = cur < 0 ? n - 1 : Math.min(n - 1, Math.floor(cur / 2));
+        ctx.strokeStyle = c; ctx.lineWidth = 1.5;
+        ctx.globalAlpha = cur < 0 ? 0.7 : 0.2; ctx.beginPath();
+        for (let q = 0; q < n; q++) { const [x, y] = pt(p, q); q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke();
+        if (cur >= 0) {
+          ctx.globalAlpha = 0.85; ctx.beginPath();
+          for (let q = 0; q <= upto; q++) { const [x, y] = pt(p, q); q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+          ctx.stroke();
         }
-        ctx.stroke(); ctx.globalAlpha = 1;
-        const x = (p[j * 2] * 4 / TILE) * cw, y = (p[j * 2 + 1] * 4 / TILE) * chh;
-        ctx.fillStyle = col; ctx.strokeStyle = T.surface; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); ctx.stroke();
-      });
-      // lanes + medal timeline (SVG, 640 user units wide, scaled)
-      const narrow = W < 560;
-      const VW = narrow ? 400 : 640, LW = narrow ? 70 : 92, R = VW - 12, laneH = 26;
-      const tMax = par * 3.6 * 1.04, X = (s) => LW + (s / tMax) * (R - LW);
-      lanes.setAttribute("viewBox", "0 0 " + VW + " " + (laneH * 3 + (narrow ? 90 : 74)));
-      lanes.textContent = "";
-      const fs = narrow ? 13 : 13;
-      HEROES.forEach(([h, name, v], i) => {
-        const y = 6 + i * laneH, col = getComputedStyle(fig).getPropertyValue(v).trim();
-        const tx = svgEl("text", { x: 0, y: y + 15, "font-size": fs, "font-weight": 600, fill: T.fg }, lanes); tx.textContent = name;
-        svgEl("rect", { x: LW, y: y + 4, width: R - LW, height: 14, rx: 4, fill: T.bg, stroke: T.line }, lanes);
-        const done = Math.min(t, fin[i]);
-        svgEl("rect", { x: LW, y: y + 4, width: Math.max(0, X(done) - LW), height: 14, rx: 4, fill: col, opacity: 0.85 }, lanes);
-        if (t >= fin[i]) {
-          const lab = svgEl("text", { x: X(fin[i]) + 5, y: y + 15, "font-size": fs - 1, fill: T.fg2 }, lanes);
-          lab.textContent = clock(fin[i]);
+        ctx.globalAlpha = 1;
+        if (cur >= 0 && Math.floor(cur / 2) <= n - 1 || cur < 0) {
+          const [x, y] = pt(p, upto);
+          ctx.fillStyle = c; ctx.strokeStyle = T.surface; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, y, i === hoverHero ? 6.5 : 5, 0, 7); ctx.fill(); ctx.stroke();
         }
       });
-      const ya = 6 + 3 * laneH + 4;
-      svgEl("line", { x1: LW, x2: R, y1: ya + 10, y2: ya + 10, stroke: T.line }, lanes);
-      FACTORS.forEach(([name, f, k], i) => {
-        const x = X(par * f);
-        svgEl("line", { x1: x, x2: x, y1: 4, y2: ya + 16, stroke: T[k], "stroke-width": 2, "stroke-dasharray": "4 3" }, lanes);
-        svgEl("circle", { cx: x, cy: ya + 10, r: 6, fill: T[k] }, lanes);
-        const lab = svgEl("text", { x: Math.min(x, VW - 40), y: ya + 34 + (narrow && i === 1 ? 16 : 0), "font-size": fs - 1, "text-anchor": "middle", fill: T.fg2 }, lanes);
-        lab.textContent = name + " " + clock(par * f);
-      });
-      svgEl("line", { x1: X(t), x2: X(t), y1: 2, y2: ya + 18, stroke: T.fg, "stroke-width": 1.5 }, lanes);
-      const t0 = svgEl("text", { x: narrow ? 0 : LW, y: ya + (narrow ? 72 : 56), "font-size": fs - 2, fill: T.muted }, lanes);
-      t0.textContent = "par " + clock(par) + " (Bear) · medal lines at par × 1.6, 2.4, 3.6";
-      const gm = par * 1.6 / fin[0];
-      info.innerHTML = "<b>" + lv.name + "</b>: Bear's bot finishes in <b>" + clock(fin[2]) + "</b>, Murpin's in <b>" + clock(fin[0]) +
-        "</b>. Gold needs <b>" + clock(par * 1.6) + "</b>, which is " + gm.toFixed(2) + "× Murpin's no-hit robot time." +
-        " Recordings: " + HEROES.map(([h]) => fmt(d[h].bytes)).join(", ") + " bytes.";
-      lanes.setAttribute("aria-label", info.textContent);
+      cv.setAttribute("aria-label", "Minimap of " + lv.name + " with each hero's recorded route.");
     }
-    function stop() { cancelAnimationFrame(raf); raf = 0; play.textContent = "▶ Race"; }
+    function drawStrips() {
+      const W = root.clientWidth || 600;
+      const narrow = W < 560;
+      const LW = narrow ? 58 : 70, RW = narrow ? 46 : 56, rowH = 22, gap = 8, top = 6;
+      const R = runs(), maxN = Math.max(...R.map(nMoves));
+      const sw = (W - LW - RW) / maxN;
+      const H = top + R.length * (rowH + gap) - gap + 8;
+      const ctx = fitCanvas(sv, W, H);
+      geo = { LW, sw, rowH, gap, top, maxN };
+      ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+      const kc = KINDS.map(([, , v]) => col(v));
+      ctx.font = "600 12px " + T.ui; ctx.textBaseline = "middle";
+      R.forEach((r, i) => {
+        const y = top + i * (rowH + gap);
+        ctx.fillStyle = T.fg; ctx.textAlign = "left";
+        ctx.fillText(HEROES[i][1], 2, y + rowH / 2);
+        for (let k = 0; k < r.m.length; k++) {
+          ctx.fillStyle = kc[KIND_OF[parseInt(r.m[k], 16)]];
+          ctx.fillRect(LW + k * sw, y, sw + 0.35, rowH);
+        }
+        ctx.fillStyle = T.fg2; ctx.font = "12px " + T.ui; ctx.textAlign = "left";
+        ctx.fillText(fmt(r.bytes) + " B", LW + r.m.length * sw + 6, y + rowH / 2);
+        ctx.font = "600 12px " + T.ui;
+      });
+      if (cur >= 0) {
+        const x = LW + (cur + 0.5) * sw;
+        ctx.strokeStyle = T.fg; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x, top - 4); ctx.lineTo(x, H - 2); ctx.stroke();
+      }
+      ctx.textAlign = "left";
+      sv.setAttribute("aria-label", "The three recordings of " + lv.name + " as strips of moves, coloured by kind: " +
+        HEROES.map(([, name], i) => name + " " + fmt(R[i].bytes) + " bytes").join(", ") + ".");
+    }
+    function draw() { drawMap(); drawStrips(); }
+    function describe(i, k) {
+      const r = runs()[i], b = parseInt(r.m[k], 16);
+      let name = MOVE_NAMES[b];
+      if (KIND_OF[b] === 4) name += " (" + HEROES[i][3] + ")";
+      return "<b>" + HEROES[i][1] + "</b>, move <b>" + fmt(k + 1) + "</b> of " + fmt(r.m.length) + ": <b>" + name + "</b>.";
+    }
+    function pick(ev) {
+      if (!geo) return;
+      stop();
+      const rc = sv.getBoundingClientRect();
+      const x = ev.clientX - rc.left, y = ev.clientY - rc.top;
+      const k = Math.floor((x - geo.LW) / geo.sw), i = Math.floor((y - geo.top + geo.gap / 2) / (geo.rowH + geo.gap));
+      if (k < 0 || k >= geo.maxN || i < 0 || i > 2) { reset(); return; }
+      cur = k; hoverHero = i;
+      const r = runs()[i];
+      info.innerHTML = k < r.m.length ? describe(i, k) : "<b>" + HEROES[i][1] + "</b> has already finished.";
+      draw();
+    }
+    function reset() { cur = -1; hoverHero = -1; info.innerHTML = base(); draw(); }
+    sv.addEventListener("pointermove", pick);
+    sv.addEventListener("pointerdown", pick);
+    sv.addEventListener("pointerleave", () => { if (!raf) reset(); });
+    sv.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault(); stop();
+      const maxN = Math.max(...runs().map(nMoves));
+      cur = Math.max(0, Math.min(maxN - 1, (cur < 0 ? 0 : cur) + (e.key === "ArrowRight" ? 8 : -8)));
+      hoverHero = 0; info.innerHTML = describe(0, Math.min(cur, nMoves(runs()[0]) - 1)); draw();
+    });
+    function stop() { cancelAnimationFrame(raf); raf = 0; play.textContent = "▶ Replay"; }
     function run() {
-      const { end } = data();
-      if (reduce()) { t = end; draw(); return; }
-      t = 0; last = performance.now(); play.textContent = "❚❚ Stop";
+      const maxN = Math.max(...runs().map(nMoves));
+      if (reduce()) { reset(); return; }
+      cur = 0; hoverHero = -1; last = performance.now(); play.textContent = "❚❚ Stop";
       const step = (now) => {
-        t = Math.min(end, t + ((now - last) / 1000) * 8); last = now; draw();
-        if (t < end) raf = requestAnimationFrame(step); else stop();
+        cur = Math.min(maxN - 1, cur + ((now - last) / 1000) * 45); last = now;
+        const k = Math.floor(cur);
+        info.innerHTML = "Replaying all three recordings side by side, move <b>" + fmt(k + 1) + "</b>.";
+        const keep = cur; cur = k; draw(); cur = keep;
+        if (cur < maxN - 1) raf = requestAnimationFrame(step); else { stop(); reset(); }
       };
       raf = requestAnimationFrame(step);
     }
-    play.addEventListener("click", () => (raf ? stop() : run()));
-    sel.addEventListener("change", () => { stop(); lv = LV.find((l) => l.slug === sel.value); t = data().end; draw(); });
+    play.addEventListener("click", () => (raf ? (stop(), reset()) : run()));
+    sel.addEventListener("change", () => { stop(); lv = LV.find((l) => l.slug === sel.value); buildMix(); reset(); });
     onTheme(() => { T = tokens(fig); draw(); });
     watchWidth(root, draw);
-    t = data().end;
-    draw();
+    buildMix();
+    reset();
   });
 
   // ------------------------------------------------------------------ 4. level-table
-  // From tools/level_stats.py (level columns) and the recordings (bot times; gold = 1.6 x the fastest).
+  // From tools/level_stats.py: name, columns, (unused), longest flag gap, foes per 100 cols, beans, huts.
   const LEVELS = [
-    ["Pike Place Market", 512, 5, 99, 4.7, 147, 3, 91.3, 69.2],
-    ["The Docks", 512, 5, 100, 4.5, 141, 3, 92.5, 71.3],
-    ["Pioneer Square", 496, 6, 132, 5.4, 156, 3, 90.7, 70.7],
-    ["Beacon Hill", 312, 6, 70, 6.7, 42, 3, 82.0, 67.8],
-    ["Ballard Locks", 300, 5, 61, 5.3, 34, 2, 60.3, 51.1],
-    ["Bellevue", 300, 5, 62, 5.0, 55, 2, 66.2, 51.0],
-    ["Mt. Rainier", 300, 5, 62, 5.7, 44, 2, 63.9, 45.5],
+    ["Pike Place Market", 512, 5, 99, 4.7, 147, 3],
+    ["The Docks", 512, 5, 100, 4.5, 141, 3],
+    ["Pioneer Square", 496, 6, 132, 5.4, 156, 3],
+    ["Beacon Hill", 312, 6, 70, 6.7, 42, 3],
+    ["Ballard Locks", 300, 5, 61, 5.3, 34, 2],
+    ["Bellevue", 300, 5, 62, 5.0, 55, 2],
+    ["Mt. Rainier", 300, 5, 62, 5.7, 44, 2],
   ];
-  const PAR = [4152, 4288, 4240, 4072, 3072, 3064, 2736];
   mount("level-table", (fig, stage) => {
     const COLS = [
       { k: "cols", label: "Columns", v: (r) => r[1], f: (v) => fmt(v) },
@@ -448,9 +513,6 @@
       { k: "foes", label: "Foes per 100 columns", short: "Foes/100", v: (r) => r[4], f: (v) => v.toFixed(1) },
       { k: "bpc", label: "Beans per column", short: "Beans/col", v: (r) => r[5] / r[1], f: (v) => v.toFixed(2) },
       { k: "finds", label: "Golden Bean huts", short: "Huts", v: (r) => r[6], f: (v) => String(v) },
-      { k: "murpin", label: "Murpin's bot time", short: "Murpin", v: (r) => r[7], f: (v) => clock(v) },
-      { k: "bear", label: "Bear's bot time (par)", short: "Bear", v: (r) => r[8], f: (v) => clock(v) },
-      { k: "gold", label: "Gold time", short: "Gold", v: (r, i) => (PAR[i] * 1.6) / 60, f: (v) => clock(v) },
     ];
     const root = el("div", "bt-root", stage);
     const wrap = el("div", "lvt-wrap", root);
@@ -494,9 +556,6 @@
         foes: "Enemy density ramps from 4.5 to 6.7 per 100 columns; Beacon Hill is the short, busy one.",
         bpc: "Levels 4 to 7 carry about half the beans per column of the first three: an open question.",
         finds: "Every level hides two or three Golden Bean huts; three levels hid none before the balance pass.",
-        murpin: "The first three levels take the bot about 1.5 minutes each; the last four, 1 to 1.4.",
-        bear: "Bear's dash makes his recordings the fastest on every level, so his time is the par.",
-        gold: "Gold is 1.6 × Bear's par, which is only 1.14 to 1.36 × Murpin's own robot time.",
         cols: "The first three levels are long; the last four are about 300 columns each.",
       };
       chartT.innerHTML = "<b>" + c.label + "</b>. " + (notes[c.k] || "");
@@ -515,8 +574,8 @@
     "################",
   ];
   const HUT_RES = {
-    open: [["Murpin", true, "1.3 s: hop onto the cracked block, pound through"], ["Spawn", true, "1.3 s: the same route"], ["Bear", true, "0.4 s: dash into the wall"]],
-    roof: [["Murpin", false, "out of reach: no room above the wall to pound"], ["Spawn", false, "out of reach"], ["Bear", true, "0.4 s: dash into the wall"]],
+    open: [["Murpin", true, "hop onto the cracked block, pound through"], ["Spawn", true, "the same route"], ["Bear", true, "dash into the wall"]],
+    roof: [["Murpin", false, "out of reach: no room above the wall to pound"], ["Spawn", false, "out of reach"], ["Bear", true, "dash into the wall"]],
   };
   mount("hut", (fig, stage) => {
     const root = el("div", "bt-root", stage);

@@ -1,6 +1,6 @@
 /* Issue: "The Bot Plays Every Level First" (bear-io, part 2).
    Golden-bean gold and evergreen. Pieces: hero search-tree overlay, screenshot grids,
-   inline SVG diagrams, HTML bar charts, five widgets (beam, fish-gap, ghost-race, level-table, hut). */
+   inline SVG diagrams, HTML bar charts, five widgets (beam, fish-gap, recordings, level-table, hut). */
 
 .layout-post, .layout-home {
   --bt-gold: var(--accent);
@@ -16,11 +16,14 @@
   --bt-medal-gold: #e2b33c;
   --bt-medal-silver: #b9bfc8;
   --bt-medal-bronze: #c27c45;
+  --rc-run: #d9d2c3;
+  --rc-jump: var(--accent);
+  --rc-wait: #5d6475;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .layout-post, :root:not([data-theme="light"]) .layout-home { --bt-ground: #6d675e; --bt-spawn: #c08a52; }
+  :root:not([data-theme="light"]) .layout-post, :root:not([data-theme="light"]) .layout-home { --bt-ground: #6d675e; --bt-spawn: #c08a52; --rc-run: #4a4740; --rc-wait: #a3aabb; }
 }
-:root[data-theme="dark"] .layout-post, :root[data-theme="dark"] .layout-home { --bt-ground: #6d675e; --bt-spawn: #c08a52; }
+:root[data-theme="dark"] .layout-post, :root[data-theme="dark"] .layout-home { --bt-ground: #6d675e; --bt-spawn: #c08a52; --rc-run: #4a4740; --rc-wait: #a3aabb; }
 
 /* ---- hero: a faint branching search tree over the mesh */
 .layout-post .hero--mesh .hero__bg::after,
@@ -81,9 +84,6 @@
 .layout-post .dg .dg-ln, .layout-home .dg .dg-ln { fill: none; stroke: var(--muted); stroke-width: 2; }
 .layout-post .dg .dg-acc, .layout-home .dg .dg-acc { stroke: var(--accent); stroke-width: 2.5; }
 .layout-post .dg .dg-ah, .layout-home .dg .dg-ah { fill: var(--muted); }
-.layout-post .dg .dg-gold, .layout-home .dg .dg-gold { fill: var(--bt-medal-gold); }
-.layout-post .dg .dg-silver, .layout-home .dg .dg-silver { fill: var(--bt-medal-silver); }
-.layout-post .dg .dg-bronze, .layout-home .dg .dg-bronze { fill: var(--bt-medal-bronze); }
 
 /* ---- HTML bar charts */
 .layout-post .hbars, .layout-home .hbars { display: grid; gap: .55rem; max-width: 560px; margin: 0 auto; font-family: var(--font-ui); }
@@ -122,6 +122,12 @@
 .layout-post .bt-key, .layout-home .bt-key { display: flex; flex-wrap: wrap; gap: .25rem .9rem; font-size: .76rem; color: var(--muted); font-family: var(--font-ui); }
 .layout-post .bt-key i, .layout-home .bt-key i { display: inline-block; width: .75em; height: .75em; border-radius: 50%; margin-right: .35em; vertical-align: -1px; }
 .layout-post .bt-key i.sq, .layout-home .bt-key i.sq { border-radius: 2px; }
+
+/* recordings */
+.layout-post .rc-strips, .layout-home .rc-strips { cursor: crosshair; }
+.layout-post .rc-strips:focus-visible, .layout-home .rc-strips:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layout-post .rc-mix th, .layout-home .rc-mix th { font-weight: 600; color: var(--muted); font-size: .74rem; vertical-align: bottom; }
+.layout-post .rc-mix th, .layout-home .rc-mix th, .layout-post .rc-mix td, .layout-home .rc-mix td { padding: .3rem .35rem; }
 
 /* level-table */
 .layout-post .lvt-wrap, .layout-home .lvt-wrap { overflow-x: auto; }

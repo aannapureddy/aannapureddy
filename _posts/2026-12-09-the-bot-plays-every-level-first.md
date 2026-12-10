@@ -1,8 +1,9 @@
 ---
 title: "The Bot Plays Every Level First"
 date: 2026-12-09 23:05:00 -0600
+issue: 8
 kicker: "bear-io · part 2 of 2"
-subtitle: "A beam search plays every level of my Rust platformer before anyone else does. It proves each level beatable, each trick necessary and each bean reachable, and it sets the par times."
+subtitle: "A beam search plays every level of my Rust platformer before anyone else does. It proves each level beatable, each trick necessary and each bean reachable, and its recordings ship inside the game."
 accent: "#d39a12"
 accent_2: "#2e7d5b"
 hero_style: mesh
@@ -10,10 +11,10 @@ custom_css: true
 custom_js: true
 ai_assisted: true
 tags: [gamedev, game-design, search, rust, bear-io]
-description: "How a beam search over a deterministic Rust platformer proves levels beatable and tricks necessary, sets par times, and found jumps and beans only a bot could reach."
+description: "How a beam search over a deterministic Rust platformer proves levels beatable and tricks necessary, ships its runs as 11 KB of recordings, and found jumps and beans only a bot could reach."
 ---
 
-{% include components/lede.html text="[Part 1](https://aannapureddy.github.io/aannapureddy/2026/12/09/a-platformer-you-can-diff/) covered how bear-io is built: all of its gameplay is one deterministic Rust function. This part is about what that makes possible. If the same inputs always give the same game, a program can play the game thousands of times, try every option and report back. bear-io's bot plays every level as every hero before any person does. Its runs are the test suite, the par times and the game's *Watch the bot* mode." %}
+{% include components/lede.html text="[Part 1](https://aannapureddy.github.io/aannapureddy/2026/12/09/a-platformer-you-can-diff/) covered how bear-io is built: all of its gameplay is one deterministic Rust function. This part is about what that makes possible. If the same inputs always give the same game, a program can play the game thousands of times, try every option and report back. bear-io's bot plays every level as every hero before any person does. Its runs are the test suite, the smoke test and the game's *Watch the bot* mode." %}
 
 <figure class="shot wide">
   <img src="{{ '/assets/posts/the-bot-plays-every-level-first/watch-the-bot.webp' | relative_url }}" alt="Bear runs along a brick street at night beside a totem pole, with the caption bar THE BOT IS PLAYING, hold F: fast forward." width="1280" height="720">
@@ -26,7 +27,7 @@ description: "How a beam search over a deterministic Rust platformer proves leve
 
 ## How the bot plays
 
-The bot never looks at pixels. It works on the simulation directly. Every round it takes up to 300 saved game states. It tries each of nine moves on each one, holding the keys for 8 frames, and throws away any attempt in which the hero got hurt or died. It then keeps the 300 survivors that got furthest right. That's a [beam search](https://en.wikipedia.org/wiki/Beam_search), and it costs nothing but CPU, because one simulation step takes about a microsecond.
+The bot never looks at pixels. It works on the simulation directly. Every round it takes up to 300 saved game states. It tries each of nine moves on each one, holding the keys for 8 frames, and throws away any attempt in which the hero got hurt or died. It then keeps the 300 survivors that got furthest right. That's a [beam search](https://en.wikipedia.org/wiki/Beam_search). It needs no graphics at all, only the simulation, so it can afford to try a lot of moves.
 
 <figure class="dg">
 <svg class="dg-small" viewBox="0 0 440 560" role="img" aria-label="The beam search loop. Start from up to 300 states. Try 9 moves on each for 8 frames using World::step. Drop any that got hurt or died. Rank by how far right. Keep at most 2 per 6-pixel cell, the best 300. If the goal is reached, follow the parents back to get the winning line; otherwise repeat.">
@@ -42,7 +43,7 @@ The bot never looks at pixels. It works on the simulation directly. Every round 
   <path class="dg-ln" d="M220 174 V202" marker-end="url(#ah2)"/>
   <rect class="dg-box" x="40" y="206" width="360" height="56" rx="10"/>
   <text class="dg-code" x="220" y="232" text-anchor="middle">8 × World::step(&amp;input)</text>
-  <text class="dg-s" x="220" y="252" text-anchor="middle">0.13 s of game time per move</text>
+  <text class="dg-s" x="220" y="252" text-anchor="middle">8 frames of held keys per move</text>
   <path class="dg-ln" d="M220 262 V290" marker-end="url(#ah2)"/>
   <rect class="dg-box dg-badbox" x="40" y="294" width="360" height="44" rx="10"/>
   <text class="dg-h dg-badt" x="220" y="322" text-anchor="middle">hurt or dead? thrown away</text>
@@ -65,7 +66,7 @@ Here is that loop on a real stretch: Murpin, Pike Place Market, columns 100 to 1
 
 {% include components/widget.html id="beam" fallback="/assets/posts/the-bot-plays-every-level-first/beam.webp" title="The bot's search, round by round · Pike Place Market, columns 100 to 152" alt="A side view of the level around the fish gap, with dots for every state the beam search kept in one round, and the winning line drawn when the search ends." caption="Real data: the bot's search loop run with a recorder attached (positions rounded to 4 px). The fish and fishmongers in the replay come from the same run." size="wide" height="420" %}
 
-The search took 66 rounds, tried 168,392 moves and ran 1.33 million simulation steps. The line it found takes 8.9 seconds. Most of its 67 moves are *Right*, but at the water it plays *Jump*, *LeftJump*, *Wait*, *Wait*: it backs off and stands at the edge until a fish lands.
+The search took 66 rounds, tried 168,392 moves and ran 1.33 million simulation steps. Most of the 67 moves in the line it found are *Right*, but at the water it plays *Jump*, *LeftJump*, *Wait*, *Wait*: it backs off and stands at the edge until a fish lands.
 
 ## Proofs that work in both directions
 
@@ -155,60 +156,52 @@ The fixes came from reading the failures. First, the far bank was made flat, so 
 
 {% include components/widget.html id="fish-gap" fallback="/assets/posts/the-bot-plays-every-level-first/fish-gap.webp" title="12,160 human-style tries at the fish gap · hover a cell" alt="A grid with waiting time across and 128 jump patterns down; filled cells are tries that crossed the gap. A strip on top shades each waiting time by how many patterns cross." caption="Real data: the `the_fish_gap_is_crossable_with_plain_hops` sweep, re-run on the shipped level with every result kept." size="wide" height="440" %}
 
-The empty columns at each end are the fishmonger's rhythm. A fish floats for 2 seconds and the next lands about a second later, so if you go too early or too late there is nothing to land on. Between those dead zones, from about 0.7 to 2.3 seconds, the same 91 of 128 patterns cross every time. The timing that matters is when you go, not how you jump. The bot never needed that rhythm. A player has to learn it.
+The empty columns at each end are the fishmonger's rhythm. Each fish floats for a while and the next lands a little after it sinks, so if you go too early or too late there is nothing to land on. Between those dead zones, the same 91 of 128 patterns cross at every wait. The timing that matters is when you go, not how you jump. The bot never needed that rhythm. A player has to learn it.
 
-{% include bear-io-demo.html watch="market" hero="spawn" height=360 caption="The bot's Market run as Spawn. It reaches the fish gap about 20 seconds in and crosses it without breaking stride." %}
+{% include bear-io-demo.html watch="market" hero="spawn" height=360 caption="The bot's Market run as Spawn. It reaches the fish gap early in the level and crosses it without breaking stride." %}
 
-## Recordings become par times
+## A whole run in a few hundred bytes
 
 A bot run is a list of moves, one per 8 frames, so it packs into one byte per move plus a version byte. A whole level is 343 to 695 bytes, and all 21 recordings come to 11 KB, small enough to live inside the game. The game replays each move by looking up the world's tick, so a recording can't drift out of sync. A test replays every recording on every build, so a level or physics change that breaks one fails CI.
 
 <figure class="dg">
-<svg class="dg-small" viewBox="0 0 440 300" role="img" aria-label="From bot run to medals: the bot's run is stored as one byte per 8 frames. It is used three ways: replayed in Watch the bot, replayed by a test on every build, and the fastest run of the three heroes becomes the par. Gold is par times 1.6, silver 2.4, bronze 3.6.">
+<svg class="dg-small" viewBox="0 0 440 268" role="img" aria-label="One recording, three uses. The bot's run is stored as one version byte plus one byte per 8-frame move, 343 to 695 bytes a level. The same bytes are replayed in Watch the bot, replayed by a test on every build, and played by make smoke in the native game.">
   <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-ah"/></marker></defs>
-  <rect class="dg-box dg-core" x="70" y="4" width="300" height="62" rx="12"/>
+  <rect class="dg-box dg-core" x="40" y="4" width="360" height="92" rx="12"/>
   <text class="dg-h" x="220" y="30" text-anchor="middle">bot run → demo bytes</text>
-  <text class="dg-code" x="220" y="54" text-anchor="middle">02 02 03 00 02 05 …</text>
-  <path class="dg-ln" d="M120 66 L60 104" marker-end="url(#ah4)"/>
-  <path class="dg-ln" d="M220 66 V104" marker-end="url(#ah4)"/>
-  <path class="dg-ln" d="M320 66 L380 104" marker-end="url(#ah4)"/>
-  <rect class="dg-box" x="4" y="108" width="132" height="64" rx="10"/>
-  <text class="dg-h" x="70" y="134" text-anchor="middle">Watch the bot</text>
-  <text class="dg-s" x="70" y="156" text-anchor="middle">replayed by tick</text>
-  <rect class="dg-box" x="154" y="108" width="132" height="64" rx="10"/>
-  <text class="dg-h" x="220" y="134" text-anchor="middle">CI replay</text>
-  <text class="dg-s" x="220" y="156" text-anchor="middle">stale demo fails</text>
-  <rect class="dg-box" x="304" y="108" width="132" height="64" rx="10"/>
-  <text class="dg-h" x="370" y="134" text-anchor="middle">par</text>
-  <text class="dg-s" x="370" y="156" text-anchor="middle">fastest of 3 heroes</text>
-  <path class="dg-ln" d="M370 172 V200" marker-end="url(#ah4)"/>
-  <rect class="dg-box dg-goodbox" x="154" y="204" width="282" height="92" rx="10"/>
-  <circle class="dg-gold" cx="182" cy="232" r="9"/><text class="dg-t" x="200" y="238">gold: par × 1.6</text>
-  <circle class="dg-silver" cx="182" cy="256" r="9"/><text class="dg-t" x="200" y="262">silver: par × 2.4</text>
-  <circle class="dg-bronze" cx="182" cy="280" r="9"/><text class="dg-t" x="200" y="286">bronze: par × 3.6</text>
-  <text class="dg-s" x="10" y="226">bean medals:</text>
-  <text class="dg-s" x="10" y="248">30 / 60 / 90%</text>
-  <text class="dg-s" x="10" y="270">of the level's beans</text>
+  <text class="dg-code" x="220" y="56" text-anchor="middle">01 │ 01 01 02 01 07 03 …</text>
+  <text class="dg-s" x="220" y="80" text-anchor="middle">version │ one byte per move</text>
+  <path class="dg-ln" d="M120 96 L70 134" marker-end="url(#ah4)"/>
+  <path class="dg-ln" d="M220 96 V134" marker-end="url(#ah4)"/>
+  <path class="dg-ln" d="M320 96 L370 134" marker-end="url(#ah4)"/>
+  <rect class="dg-box" x="4" y="138" width="132" height="64" rx="10"/>
+  <text class="dg-h" x="70" y="164" text-anchor="middle">Watch the bot</text>
+  <text class="dg-s" x="70" y="186" text-anchor="middle">replayed by tick</text>
+  <rect class="dg-box" x="154" y="138" width="132" height="64" rx="10"/>
+  <text class="dg-h" x="220" y="164" text-anchor="middle">CI replay</text>
+  <text class="dg-s" x="220" y="186" text-anchor="middle">stale demo fails</text>
+  <rect class="dg-box" x="304" y="138" width="132" height="64" rx="10"/>
+  <text class="dg-h" x="370" y="164" text-anchor="middle">make smoke</text>
+  <text class="dg-s" x="370" y="186" text-anchor="middle">the native game</text>
+  <text class="dg-t" x="220" y="236" text-anchor="middle">343 to 695 bytes a level</text>
+  <text class="dg-s" x="220" y="258" text-anchor="middle">11,435 bytes for all 21 runs</text>
 </svg>
-<figcaption>The medal targets come from the level itself, so nobody tunes them by hand. Edit a level, re-record, and the targets follow.</figcaption>
+<figcaption>One recording, three uses. Edit a level, run <code>make demos</code>, and all three follow.</figcaption>
 </figure>
 
-Here are all 21 recordings, replayed through the real simulation and raced against each other, with the medal times drawn underneath:
+Since each byte is one move, a recording can be read like a strip of film. Here are all 21, one strip per hero, each move coloured by what the bot pressed:
 
-{% include components/widget.html id="ghost-race" fallback="/assets/posts/the-bot-plays-every-level-first/ghost-race.webp" title="Every recording, raced · pick a level" alt="A minimap of the chosen level with three ghosts, one per hero, moving along their recorded runs, and a time axis below with each hero's finish and the gold, silver and bronze times." caption="Real data: positions from replaying the shipped demos through `World::step`, sampled every 16 ticks. Played at 8× speed." size="wide" height="400" %}
+{% include components/widget.html id="recordings" fallback="/assets/posts/the-bot-plays-every-level-first/recordings.webp" title="Every recording, move by move · pick a level" alt="A minimap of the chosen level with each hero's recorded route, three strips of coloured moves below it, one per hero, and a table of the share of each kind of move." caption="Real data: the 21 shipped demo files, byte for byte, with routes from replaying them through `World::step`." size="wide" height="460" %}
 
-The race shows something the medal table doesn't. Par is the fastest recording, and the fastest is always Bear. His Coffee Dash makes him 15 to 29% quicker than the other two. So gold, at 1.6 times par, is only 1.14 to 1.36 times *Murpin's* bot time. On Mt. Rainier, a Murpin player needs to be within 14% of a frame-perfect, no-hit robot to get gold. The design notes compute medals from Murpin's par, which gives a much kinder 1.7 minutes. The code gives 1:13. One of them has to change, and that's a design call, not a bug fix.
+Two things stand out. First, Murpin and Spawn run and jump the same way; only their X ability differs, a zap or a thrown binky. On the Market, the Docks, the Locks and Mt. Rainier their recordings are nearly the same file: on the Market they press the same key on 682 of 685 moves. They part ways where fighting matters, matching on only 59% of moves on Beacon Hill, which ends in a wave of enemies, and 67% in Bellevue.
 
-<figure class="shot narrow">
-  <img src="{{ '/assets/posts/the-bot-plays-every-level-first/map-medals.webp' | relative_url }}" alt="The Seattle level map, with Pike Place Market selected, showing gold bean and time medals and the best time 1:06.6." width="1280" height="720">
-  <figcaption>The level map, with the Market's bean and time medals earned.</figcaption>
-</figure>
+Second, Bear's recordings look different. Across all seven levels, about 9% of his moves use his dash, and 22% are *Wait*, twice the share of the other two heroes. The likely reason is the search itself: it keeps whatever got furthest right, so a dash brings Bear to the next fish, lift or enemy early, and then he has to stand and wait for it.
 
 ## Balance from a table
 
-The bot's times also make balance something you can measure. `tools/level_stats.py` reads the level files and the recordings and prints one table:
+Text levels also make balance something you can measure. `tools/level_stats.py` reads the level files and prints one table:
 
-{% include components/widget.html id="level-table" fallback="/assets/posts/the-bot-plays-every-level-first/level-table.webp" title="The whole game at a glance · pick a column to chart it" alt="A table of the seven levels with length, checkpoint spacing, enemy density, beans per column, bot times and gold time, with a bar chart of the selected column." caption="Level columns from `tools/level_stats.py`; bot times from replaying the recordings; gold times computed the way `medals.rs` computes them." size="wide" height="430" %}
+{% include components/widget.html id="level-table" fallback="/assets/posts/the-bot-plays-every-level-first/level-table.webp" title="The whole game at a glance · pick a column to chart it" alt="A table of the seven levels with length, checkpoint spacing, enemy density, beans per column and Golden Bean huts, with a bar chart of the selected column." caption="Columns from `tools/level_stats.py`, run on the shipped levels." size="wide" height="430" %}
 
 A balance pass came straight out of this table. The Market had one checkpoint for its first 278 columns, so falling into the fish gap sent you back to the start. Now a test keeps every level to 140 columns between flags. Three late levels hid no secrets, and now every level hides two or three. The table also raised one question that's still open: levels 4 to 7 carry 0.1 to 0.2 beans per column, against 0.3 in the first three. They're shorter and busier, and it's not yet clear whether that's a ramp or a gap.
 
@@ -270,7 +263,7 @@ The fix removes one character of roof: it stops short of the secret wall. Any he
 <figcaption><b class="bk k-route"></b> collected on the bot's no-hit run &nbsp; <b class="bk k-hunt"></b> hunted down afterwards. Zero out of reach in all 21 runs. Power-ups stripped; the Umbrella stays in the three levels whose pits need it.</figcaption>
 </figure>
 
-The proofs are slow. The whole suite of 72 slow tests takes 27 minutes, so it runs on demand rather than on every push. That's fine, because it only needs to pass when a level changes.
+The proofs are slow, so the suite of 72 slow tests runs on demand rather than on every push. That's fine, because it only needs to pass when a level changes.
 
 ## What the bot can't tell you
 
