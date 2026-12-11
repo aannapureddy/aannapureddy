@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>bear-io (embedded)</title>
+<!--
+  bear-io v1.0.0, sized to whatever frame holds it. Loaded by _includes/bear-io-demo.html
+  inside an iframe, only after the reader clicks, so the 5 MB wasm never loads on its own.
+  It also works opened directly (the include's fullscreen fallback on phones does that).
+
+  Query parameters (all optional):
+    watch=market|docks|square|hill|locks|bellevue|rainier
+        Start the bot's recorded run of that level. Done by pressing keys for the reader
+        (Enter on the title, Enter on the hero, B on the map) with a pretend save that has
+        every earlier level cleared, so the map cursor lands on that level. The pretend save
+        lives in memory only and is never written to the reader's storage.
+    hero=murpin|spawn|bear   Hero for the bot run (default murpin, the game's first hero).
+
+  Saves from normal play go to localStorage under "bear-io-blog/<key>", not the live game's
+  "bear-io-save" (same origin), so the blog never touches a reader's real progress.
+-->
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1a1a2e; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; z-index: 1;
+    outline: none; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  #loading { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .6em; align-items: center; justify-content: center;
+    color: #a9aec4; font: 15px/1.4 ui-monospace, Menlo, monospace; text-align: center; padding: 0 24px; }
+  #loading small { opacity: .7; font-size: 12px; }
+  #loading a { color: #ffd98a; }
+</style>
+</head>
+<body>
+<div id="loading"><span id="loading-line">Loading rain...</span><small id="loading-note">Downloading the game (5 MB)</small></div>
+<canvas id="glcanvas" tabindex="1" aria-label="bear-io game"></canvas>
+<noscript><p style="position:absolute;inset:0;z-index:2;margin:0;padding:24px;color:#fff;font:16px system-ui">bear-io needs JavaScript and WebGL 2. <a style="color:#ffd98a" href="https://aannapureddy.github.io/bear-io/">Play it on its own page</a>.</p></noscript>
+<script>
+(function () {
+  "use strict";
+  var LEVELS = ["market", "docks", "square", "hill", "locks", "bellevue", "rainier"];
+  var HEROES = ["murpin", "spawn", "bear"];
+  var params = new URLSearchParams(location.search);
+  var watch = (params.get("watch") || "").toLowerCase();
+  var hero = (params.get("hero") || "murpin").toLowerCase();
+  var level = LEVELS.indexOf(watch);
+  if (HEROES.indexOf(hero) < 0) hero = "murpin";
+
+  // A rotating line while the wasm downloads (the list mirrors LOADING_LINES in bear-core).
+  var lines = ["Loading rain...", "Warming up the coffee...", "Untangling the gum wall...",
+    "Waiting for the ferry...", "Finding parking near the market...", "Fresh fish, fresh burps."];
+  document.getElementById("loading-line").textContent = lines[Math.floor(Math.random() * lines.length)];
+
+  var state = { mode: level >= 0 ? "watch" : "play", watch: level >= 0 ? watch : null, hero: hero,
+    phase: "booting", frames: 0, demoStarted: false, error: null };
+  window.bearEmbed = state;
+  function setPhase(p) {
+    state.phase = p;
+    document.documentElement.setAttribute("data-phase", p);
+    try { parent !== window && parent.postMessage({ source: "bear-io-embed", phase: p, watch: state.watch }, location.origin); } catch (e) {}
+  }
+  setPhase("booting");
+
+  // Count animation frames: a synthetic key is only released after the game has run at least
+  // two frames with it held, so a press can never fall between frames.
+  var raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = function (cb) {
+    return raf(function (t) { state.frames++; cb(t); });
+  };
+
+  window.addEventListener("error", function (e) {
+    state.error = String(e.message || e);
+    setPhase("error");
+  });
+
+  // ---- Storage: namespaced in play mode, a pretend save held in memory in watch mode ----
+  var memory = {};
+  if (level >= 0) {
+    // Levels before the chosen one are cleared, so it is open and "continue" lands on it.
+    // No level= line: the game then saves when the bot run begins, which is how we know.
+    var text = "bear-io save v3\nhero=" + hero + "\n";
+    for (var i = 0; i < level; i++) text += "cleared" + (i + 1) + "=1\n";
+    memory["bear-io-save"] = text;
+  }
+  function storeGet(k) {
+    if (level >= 0) return Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null;
+    try { return localStorage.getItem("bear-io-blog/" + k); } catch (e) { return null; }
+  }
+  function storeSet(k, v) {
+    if (level >= 0) {
+      memory[k] = v;
+      if (!state.demoStarted && /(^|\n)level=/.test(v)) { state.demoStarted = true; setPhase("watching"); }
+      return;
+    }
+    try { localStorage.setItem("bear-io-blog/" + k, v); } catch (e) {}
+  }
+  window.__bearStore = { get: storeGet, set: storeSet };
+
+  // ---- Driving the menus for watch=... ----
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function framesAfter(n, start) {
+    return new Promise(function (resolve) {
+      (function check() { state.frames - start >= n ? resolve() : setTimeout(check, 16); })();
+    });
+  }
+  function key(type, code, keyName) {
+    var c = document.getElementById("glcanvas");
+    c.dispatchEvent(new KeyboardEvent(type, { code: code, key: keyName, bubbles: true, cancelable: true }));
+  }
+  function press(code, keyName) {
+    key("keydown", code, keyName);
+    var start = state.frames;
+    return Promise.all([wait(120), framesAfter(2, start)]).then(function () { key("keyup", code, keyName); })
+      .then(function () { return framesAfter(1, state.frames); });
+  }
+  function booted() {
+    return typeof wasm_exports !== "undefined" && wasm_exports && state.frames > 30;
+  }
+  async function driveToDemo() {
+    // Wait for the title screen (the game is running frames), up to 60 s of visible time on
+    // slow links. A hidden tab runs no frames, so that time does not count.
+    var waited = 0;
+    while (!booted()) {
+      if (waited > 60000) { setPhase("watch-failed"); return; }
+      await wait(100);
+      if (document.visibilityState === "visible") waited += 100;
+    }
+    await wait(500);
+    setPhase("starting");
+    // Title -> hero select. This press also makes the game decode its sounds, during which
+    // later presses are dropped, so B and Enter are retried below.
+    await press("Enter", "Enter");
+    await wait(600);
+    // From here the game is on the hero select or the map. B on the hero select does nothing;
+    // B on the map starts the bot. So: B, and if the bot did not start, Enter (hero -> map).
+    for (var tries = 0; tries < 20 && !state.demoStarted; tries++) {
+      await press("KeyB", "b");
+      await wait(500);
+      if (state.demoStarted) break;
+      await press("KeyB", "b");
+      await wait(700);
+      if (state.demoStarted) break;
+      await press("Enter", "Enter");
+      await wait(700);
+    }
+    if (!state.demoStarted) setPhase("watch-failed");
+  }
+
+  window.__bearBooted = function () {
+    document.getElementById("loading-note").textContent = "";
+    if (level >= 0) driveToDemo(); else {
+      (function ready() {
+        if (booted()) setPhase("running");
+        else setTimeout(ready, 250);
+      })();
+    }
+  };
+})();
+</script>
+<!-- macroquad JS glue, vendored from the bear-io v1.0.0 release -->
+<script src="mq_js_bundle.js"></script>
+<script>
+  // Same contract as the release's index.html plugin, through the embed's storage above.
+  miniquad_add_plugin({
+    name: "bear_storage", version: 1,
+    register_plugin: function (importObject) {
+      importObject.env.bear_storage_get = function (kp, kl, out, cap) {
+        try {
+          var v = window.__bearStore.get(UTF8ToString(kp, kl));
+          if (v === null) return -1;
+          var bytes = new TextEncoder().encode(v);
+          if (bytes.length > cap) return -1;
+          new Uint8Array(wasm_memory.buffer, out, cap).set(bytes);
+          return bytes.length;
+        } catch (e) { return -1; }
+      };
+      importObject.env.bear_storage_set = function (kp, kl, vp, vl) {
+        try { window.__bearStore.set(UTF8ToString(kp, kl), UTF8ToString(vp, vl)); } catch (e) {}
+      };
+    }
+  });
+  // Gamepad: unchanged from the release's index.html.
+  miniquad_add_plugin({
+    name: "bear_pad", version: 1,
+    register_plugin: function (importObject) {
+      function pad() {
+        try {
+          var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+          for (var i = 0; i < pads.length; i++) {
+            if (pads[i] && pads[i].connected) return pads[i];
+          }
+        } catch (e) {}
+        return null;
+      }
+      importObject.env.bear_pad_buttons = function () {
+        var p = pad(), bits = 0;
+        if (!p) return 0;
+        for (var i = 0; i < 16 && i < p.buttons.length; i++) {
+          if (p.buttons[i].pressed) bits |= (1 << i);
+        }
+        return bits >>> 0;
+      };
+      importObject.env.bear_pad_axis = function (i) {
+        var p = pad();
+        return p && p.axes.length > i ? p.axes[i] : 0;
+      };
+    }
+  });
+</script>
+<script>
+  (function () {
+    var canvas = document.getElementById("glcanvas");
+    // Keep the keyboard on the game: focus the canvas now and whenever the frame is touched.
+    function focusGame() { try { window.focus(); canvas.focus({ preventScroll: true }); } catch (e) {} }
+    focusGame();
+    canvas.addEventListener("pointerdown", focusGame);
+    // The game already stops Space and the arrows from scrolling; these keys it does not use
+    // would otherwise scroll the post around the frame.
+    var NO_SCROLL = { PageUp: 1, PageDown: 1, Home: 1, End: 1, Space: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+    window.addEventListener("keydown", function (e) { if (NO_SCROLL[e.code]) e.preventDefault(); });
+    window.addEventListener("focus", function () { if (document.activeElement !== canvas) focusGame(); });
+    // WebGL 2 is required; say so instead of showing a dead canvas.
+    var probe = document.createElement("canvas").getContext("webgl2");
+    if (probe) { var lose = probe.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext(); }
+    if (!probe) {
+      document.getElementById("loading").innerHTML = 'This browser has no WebGL 2, which bear-io needs.<small><a href="https://aannapureddy.github.io/bear-io/" target="_blank" rel="noopener">Try the game on its own page</a></small>';
+      window.bearEmbed.phase = "no-webgl2";
+      document.documentElement.setAttribute("data-phase", "no-webgl2");
+      return;
+    }
+    load("bear-io.wasm");
+    window.__bearBooted();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{%- comment -%}
+bear-io, playable in a post. A poster card with a "click to play" button; the click loads
+assets/bear-io/embed.html (the v1.0.0 game, 5.2 MB of wasm) in an iframe, so nothing heavy
+loads until the reader asks, keys stay inside the game, and the page does not scroll on
+Space or the arrows.
+
+  {% include bear-io-demo.html height=420 caption="Pike Place Market. Arrows to run, Space to jump." %}
+  {% include bear-io-demo.html watch="rainier" hero="spawn" caption="The bot's run of Mt. Rainier." %}
+
+Parameters (all optional):
+  height   Stage height in px on wide screens (default 420). The stage is always 16:9: it is
+           at most height x 16/9 wide and shrinks with the column on phones.
+  caption  Markdown caption under the card.
+  watch    market | docks | square | hill | locks | bellevue | rainier. Starts the bot's
+           recorded run of that level instead of the title screen (best effort: it drives the
+           menus with key presses; if that fails the reader is left on the hero select).
+  hero     murpin | spawn | bear, for watch (default murpin).
+  title    Text in the card's top bar (default "bear-io · playable" or "bear-io · the bot plays <level>").
+  size     wide (default, breaks out of the text column) | full | column (stays in the column).
+  poster   Site path of a 16:9 poster image (default: a screenshot of the level, or the market).
+Styles: _sass/components/_bear-io-demo.scss. Script: assets/bear-io/demo.js.
+{%- endcomment -%}
+{%- assign bp_levels = "market,docks,square,hill,locks,bellevue,rainier" | split: "," -%}
+{%- assign bp_names = "Pike Place Market,The Docks,Pioneer Square,Beacon Hill,Ballard Locks,Bellevue,Mt. Rainier" | split: "," -%}
+{%- assign bp_watch = include.watch | default: "" | downcase | strip -%}
+{%- assign bp_level_name = "" -%}
+{%- for l in bp_levels -%}{%- if l == bp_watch -%}{%- assign bp_level_name = bp_names[forloop.index0] -%}{%- endif -%}{%- endfor -%}
+{%- if bp_level_name == "" -%}{%- assign bp_watch = "" -%}{%- endif -%}
+{%- assign bp_hero = include.hero | default: "murpin" | downcase | strip -%}
+{%- assign bp_height = include.height | default: 420 | plus: 0 -%}
+{%- if bp_height < 160 -%}{%- assign bp_height = 160 -%}{%- endif -%}
+{%- assign bp_maxw = bp_height | times: 16 | divided_by: 9 -%}
+{%- comment -%} include["size"], not include.size: Liquid reads .size as the number of parameters. {%- endcomment -%}
+{%- assign bp_size = include["size"] | default: "wide" -%}
+{%- if bp_size == "column" -%}{%- assign bp_size = "" -%}{%- endif -%}
+{%- assign bp_src = "/assets/bear-io/embed.html" | relative_url -%}
+{%- if bp_watch != "" -%}{%- assign bp_src = bp_src | append: "?watch=" | append: bp_watch | append: "&amp;hero=" | append: bp_hero -%}{%- endif -%}
+{%- assign bp_poster = include.poster -%}
+{%- unless bp_poster -%}{%- if bp_watch != "" -%}{%- assign bp_poster = "/assets/bear-io/posters/" | append: bp_watch | append: ".png" -%}{%- else -%}{%- assign bp_poster = "/assets/bear-io/posters/market.png" -%}{%- endif -%}{%- endunless -%}
+{%- if bp_watch != "" -%}
+  {%- assign bp_title = "bear-io · the bot plays " | append: bp_level_name -%}
+  {%- if include.title -%}{%- assign bp_title = include.title -%}{%- endif -%}
+  {%- assign bp_cta = "Watch the bot play " | append: bp_level_name -%}
+  {%- assign bp_alt = "A frame of bear-io: " | append: bp_level_name -%}
+{%- else -%}
+  {%- assign bp_title = include.title | default: "bear-io · playable" -%}
+  {%- assign bp_cta = "Play bear-io" -%}
+  {%- assign bp_alt = "A frame of bear-io: Pike Place Market" -%}
+{%- endif -%}
+<figure class="bearplay {{ bp_size }}" data-bearplay data-src="{{ bp_src }}"{% if bp_watch != "" %} data-watch="{{ bp_watch }}"{% endif %} style="--bp-max: {{ bp_maxw }}px">
+<div class="bearplay__bar"><span class="bearplay__title">{{ bp_title | escape }}</span><span class="bearplay__tools"><button type="button" class="bearplay__btn" data-bp-reload hidden aria-label="Restart the game">Restart</button><button type="button" class="bearplay__btn" data-bp-full aria-label="Play full screen">Full screen</button></span></div>
+<div class="bearplay__stage">
+<button type="button" class="bearplay__start" data-bp-start aria-label="{{ bp_cta | escape }} here (loads a 5 MB game)">
+<img class="bearplay__poster" src="{{ bp_poster | relative_url }}" alt="{{ bp_alt | escape }}" width="960" height="540" loading="lazy" decoding="async">
+<span class="bearplay__cta"><span class="bearplay__play" aria-hidden="true"></span><span class="bearplay__cta-text">{{ bp_cta | escape }}</span><span class="bearplay__cta-note">Loads 5 MB · keyboard, touch or gamepad</span></span>
+</button>
+<noscript><p class="bearplay__noscript">The game needs JavaScript. <a href="https://aannapureddy.github.io/bear-io/">Play bear-io on its own page</a>.</p></noscript>
+</div>
+<div class="bearplay__keys" aria-label="Controls"><span class="bearplay__touch">Touch: tap the game for on-screen buttons</span><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd>Space</kbd> jump</span><span><kbd>X</kbd> ability</span><span><kbd>S</kbd> duck</span><span><kbd>Esc</kbd> pause</span><span><kbd>Enter</kbd> confirm</span>{% if bp_watch != "" %}<span>hold <kbd>F</kbd> fast-forward</span>{% else %}<span><kbd>B</kbd> on the map: watch the bot</span>{% endif %}<a class="bearplay__live" href="{{ bp_src }}" target="_blank" rel="noopener">Open in a new tab</a></div>
+{%- if include.caption %}<figcaption>{{ include.caption | markdownify | remove: "<p>" | remove: "</p>" | strip }}</figcaption>{% endif -%}
+</figure>
+<script src="{{ '/assets/bear-io/demo.js' | relative_url }}" defer></script>

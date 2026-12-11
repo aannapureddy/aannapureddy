@@ -49,6 +49,7 @@ Put each include on its own line with a blank line before and after. Arguments a
 | Compare | `{% include components/compare.html left_title="Before" left="md" right_title="After" right="md" %}` |
 | Divider | `{% include components/divider.html %}` |
 | Widget (interactive frame) | `{% include components/widget.html id="name" title="optional" fallback="/assets/posts/<slug>/name.png" alt="..." caption="md" size="wide\|full" height="420" %}` |
+| bear-io, playable (click to play) | `{% include bear-io-demo.html height=420 caption="md" %}` · optional `watch="market\|docks\|square\|hill\|locks\|bellevue\|rainier"` (start the bot's run of that level), `hero="murpin\|spawn\|bear"`, `title`, `size="wide\|full\|column"` (default wide), `poster`. Lives at `_includes/bear-io-demo.html` (not `components/`). Loads the 5 MB game only on click; one game runs at a time. Test bench: `/bear-io-demo-test/`. Details: `assets/bear-io/README.md`. |
 
 Plain Markdown is styled too: `## h2` gets a gradient bar, `<mark>` highlights, `> quotes`, code fences (dark panel), tables, and `---` (ornament).
 
