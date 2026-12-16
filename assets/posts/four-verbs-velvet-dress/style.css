@@ -1,0 +1,48 @@
+/* Four Verbs and a Velvet Dress: scarlet doom, velvet blue */
+
+/* The refrain as a descending staircase, mirroring the circling, falling riff */
+.layout-post .verb-stair {
+  margin: 2.2rem 0;
+  padding: 1.2rem 1.25rem 1.3rem;
+  border-left: 3px solid;
+  border-image: var(--gradient) 1;
+  background: linear-gradient(170deg,
+    color-mix(in oklab, var(--accent-2) 10%, transparent),
+    color-mix(in oklab, var(--accent) 12%, transparent));
+  font-family: inherit;
+}
+.layout-post .verb-stair p {
+  margin: 0;
+  padding: .35rem 0;
+  font-size: 1.12em;
+  line-height: 1.35;
+  letter-spacing: .01em;
+}
+.layout-post .verb-stair p:nth-child(2) { margin-left: 1.5rem; opacity: .9; }
+.layout-post .verb-stair p:nth-child(3) { margin-left: 3rem; opacity: .8; }
+.layout-post .verb-stair p:nth-child(4) { margin-left: 4.5rem; opacity: .7; }
+.layout-post .verb-stair b {
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-style: italic;
+  padding: 0 .1em;
+  background: linear-gradient(transparent 62%,
+    color-mix(in oklab, var(--accent-2) 28%, transparent) 62%);
+}
+.layout-post .verb-stair__n {
+  display: inline-block;
+  width: 2.2em;
+  font-size: .68em;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--accent-ink);
+  opacity: .75;
+  font-variant-numeric: oldstyle-nums;
+}
+@media (max-width: 560px) {
+  .layout-post .verb-stair { padding: 1rem .85rem; }
+  .layout-post .verb-stair p { font-size: 1em; }
+  .layout-post .verb-stair p:nth-child(2) { margin-left: .7rem; }
+  .layout-post .verb-stair p:nth-child(3) { margin-left: 1.4rem; }
+  .layout-post .verb-stair p:nth-child(4) { margin-left: 2.1rem; }
+}
