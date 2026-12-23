@@ -1,4 +1,19 @@
-/* The CEO in the Wheelchair: arena spotlights, ring ropes, tabloid lime vs broadcast blue */
+/* Bah Gawd, That's the CEO!: arena spotlights, ring ropes, fight-poster red and gold */
+@font-face { font-family: "Anton"; src: url("anton.woff2") format("woff2"); font-display: swap; }
+
+.layout-post .hero__title,
+.layout-home .hero__title {
+  max-width: 13ch;
+  font-family: "Anton", Impact, sans-serif; font-weight: 400; font-variation-settings: normal;
+  line-height: 1.04; letter-spacing: -.005em; text-transform: uppercase;
+}
+:is(.layout-post, .layout-home) .prose h2,
+:is(.layout-post, .layout-home) .intros h3,
+:is(.layout-post, .layout-home) .props h3 {
+  font-family: "Anton", Impact, sans-serif; font-weight: 400; font-variation-settings: normal;
+  letter-spacing: .005em; text-transform: uppercase;
+}
+:is(.layout-post, .layout-home) .prose h2 { line-height: 1.12; }
 
 /* Hero: two crossing spotlights in a dark arena instead of drifting blobs */
 .layout-post .hero--mesh .hero__bg,
@@ -25,22 +40,61 @@
     linear-gradient(var(--accent-2), var(--accent-2)) 0 22px / 100% 4px no-repeat;
 }
 
-/* Real / scripted ledger */
-.layout-post .ledger {
+/* Telestrator: the broadcast still with sportscaster scribbles */
+:is(.layout-post, .layout-home) .telestrator { margin: 1.5em 0 2.6em; }
+:is(.layout-post, .layout-home) .telestrator__screen { position: relative; overflow: hidden; border: 6px solid #15110f; border-radius: 14px; background: #15110f; }
+:is(.layout-post, .layout-home) .telestrator__screen img { display: block; width: 100%; height: auto; }
+:is(.layout-post, .layout-home) .telestrator__screen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+:is(.layout-post, .layout-home) .telestrator__screen path { fill: none; stroke: #ffd21f; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+:is(.layout-post, .layout-home) .pin {
+  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: clamp(1.6rem, 5vw, 2.6rem); aspect-ratio: 1; border-radius: 50%;
+  background: #fff; color: #15110f; border: 3px solid #15110f;
+  font: 400 clamp(.95rem, 3vw, 1.4rem)/1 "Anton", Impact, sans-serif;
+}
+:is(.layout-post, .layout-home) .pin--hot { background: #d81f2a; color: #fff; }
+:is(.layout-post, .layout-home) .telestrator figcaption { margin-top: 1rem; font-family: var(--font-ui); font-size: .95rem; line-height: 1.45; color: var(--fg-2); }
+:is(.layout-post, .layout-home) .telestrator ol { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem 2rem; margin: 0 0 .7rem; padding-left: 1.4rem; }
+:is(.layout-post, .layout-home) .telestrator li { margin: 0; }
+:is(.layout-post, .layout-home) .telestrator small { color: var(--muted); font-size: .82rem; }
+
+/* Ring introductions */
+:is(.layout-post, .layout-home) .intros { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; margin: 1.2em 0 2em; }
+:is(.layout-post, .layout-home) .intros > div { padding: 1.1rem 0; border-top: 4px solid var(--accent); }
+:is(.layout-post, .layout-home) .intros h3 { margin: 0 0 .4rem; font-size: 1.9rem; line-height: 1.1; }
+:is(.layout-post, .layout-home) .intros p { margin: 0; font-size: 1.05rem; line-height: 1.5; }
+
+/* The moment */
+:is(.layout-post, .layout-home) .pop {
+  margin: .9em 0; padding: .16em .1em .2em; text-align: center;
+  background: #d81f2a; color: #fff; border: 6px solid #15110f; transform: rotate(-2deg);
+  font: 400 clamp(4rem, 17vw, 10.5rem)/1.05 "Anton", Impact, sans-serif;
+}
+:is(.layout-post, .layout-home) .pop span + span { color: #ffd21f; }
+
+/* Prop roster */
+:is(.layout-post, .layout-home) .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.4em 0 2.4em; }
+:is(.layout-post, .layout-home) .props > div { padding: .8rem 1rem 1.2rem; background: #f6c21c; color: #15110f; border: 4px solid #15110f; border-radius: 10px; text-align: center; }
+:is(.layout-post, .layout-home) .props img { display: block; width: min(100%, 11rem); margin: 0 auto; border-radius: 0; box-shadow: none; }
+:is(.layout-post, .layout-home) .props h3 { margin: .2rem 0 .3rem; font-size: 1.45rem; line-height: 1.15; color: inherit; }
+:is(.layout-post, .layout-home) .props p { margin: 0; font-family: var(--font-ui); font-size: .95rem; line-height: 1.4; color: inherit; }
+
+/* Shoot / work ledger */
+:is(.layout-post, .layout-home) .ledger {
   margin: 1em 0 2.4em;
   border-top: 2px solid var(--fg);
   font-family: var(--font-ui);
 }
-.layout-post .ledger__row {
+:is(.layout-post, .layout-home) .ledger__row {
   display: grid; grid-template-columns: 1fr 9.5rem; align-items: center; gap: 1.5rem;
   padding: 1rem .25rem; border-bottom: 1px solid var(--line);
 }
-.layout-post .ledger__row p { margin: 0; font-size: 1rem; line-height: 1.5; }
-.layout-post .ledger__row b {
+:is(.layout-post, .layout-home) .ledger__row p { margin: 0; font-size: 1rem; line-height: 1.5; }
+:is(.layout-post, .layout-home) .ledger__row b {
   display: block; color: var(--fg);
   font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em;
 }
-.layout-post .ledger__stamp {
+:is(.layout-post, .layout-home) .ledger__stamp {
   --stamp: var(--accent);
   justify-self: end;
   padding: .3rem .7rem; border: 2px solid currentColor; border-radius: 6px;
@@ -48,15 +102,16 @@
   font-family: var(--font-mono); font-size: .82rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
   transform: rotate(-3deg);
 }
-.layout-post .ledger__row:nth-child(even) .ledger__stamp { transform: rotate(2deg); }
-.layout-post .ledger__row--work .ledger__stamp { --stamp: var(--accent-2); border-style: dashed; }
-.layout-post .ledger__row--both .ledger__stamp { color: var(--bg); background: var(--fg); border-color: var(--fg); }
-
-.layout-post .stats-source {
-  margin-top: -1.6em; font-family: var(--font-ui); font-size: .82rem; color: var(--muted);
-}
+:is(.layout-post, .layout-home) .ledger__row:nth-child(even) .ledger__stamp { transform: rotate(2deg); }
+:is(.layout-post, .layout-home) .ledger__row--work .ledger__stamp { --stamp: var(--accent-2); border-style: dashed; }
+:is(.layout-post, .layout-home) .ledger__row--both .ledger__stamp { color: var(--bg); background: var(--fg); border-color: var(--fg); }
 
 @media (max-width: 560px) {
-  .layout-post .ledger__row { grid-template-columns: 1fr; gap: .7rem; }
-  .layout-post .ledger__stamp { justify-self: start; }
+  :is(.layout-post, .layout-home) .ledger__row { grid-template-columns: 1fr; gap: .7rem; }
+  :is(.layout-post, .layout-home) .ledger__stamp { justify-self: start; }
+  :is(.layout-post, .layout-home) .telestrator ol,
+  :is(.layout-post, .layout-home) .intros { grid-template-columns: 1fr; }
+  :is(.layout-post, .layout-home) .props { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  :is(.layout-post, .layout-home) .props > div { padding: .5rem .6rem .9rem; }
+  :is(.layout-post, .layout-home) .props h3 { font-size: 1.2rem; }
 }
