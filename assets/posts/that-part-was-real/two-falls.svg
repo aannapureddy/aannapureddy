@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-weight="700" text-anchor="middle">
+<defs>
+<pattern id="mesh" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H26M0 0V26" stroke="#8f9bea" stroke-width="3" opacity=".6"/></pattern>
+<marker id="g" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#4fd6ad"/></marker>
+<marker id="y" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffd83d"/></marker>
+</defs>
+<rect width="900" height="640" fill="#14206f"/>
+<rect y="570" width="900" height="70" fill="#0a103d"/>
+<rect x="290" y="170" width="550" height="400" fill="url(#mesh)"/>
+<g stroke="#e8ebff" stroke-width="12" stroke-linecap="round" fill="none"><path d="M290 170V570M840 170V570"/><path d="M290 170H500M660 170H840"/></g>
+<path d="M500 170L528 232M660 170L640 226" stroke="#ffd83d" stroke-width="11" stroke-linecap="round"/>
+<!-- ring -->
+<rect x="355" y="480" width="420" height="24" fill="#f4f1e6"/><rect x="355" y="504" width="420" height="66" fill="#2f5be0"/>
+<g stroke="#f4f1e6" stroke-width="5"><path d="M365 385H765M365 415H765M365 445H765" opacity=".75"/></g>
+<path d="M365 370V480M765 370V480" stroke="#10121c" stroke-width="14"/>
+<!-- table, folded at the middle -->
+<g stroke="#10121c" stroke-width="6" stroke-linejoin="round"><path d="M40 478L138 528L132 548L34 498Z" fill="#a9743f"/><path d="M236 478L138 528L144 548L242 498Z" fill="#a9743f"/><path d="M52 508V570M224 508V570" stroke-width="10"/></g>
+<!-- falls -->
+<path d="M335 135C240 40 140 130 138 485" fill="none" stroke="#4fd6ad" stroke-width="13" stroke-dasharray="26 17" marker-end="url(#g)"/>
+<path d="M555 95V452" fill="none" stroke="#ffd83d" stroke-width="13" stroke-dasharray="26 17" marker-end="url(#y)"/>
+<!-- chair -->
+<g transform="translate(655 318) rotate(28)" stroke="#10121c" stroke-width="5" stroke-linejoin="round"><path d="M-26 -58H26V-14H-26Z" fill="#cfd5e6"/><path d="M-32 4H32L38 24H-38Z" fill="#cfd5e6"/><path d="M-26 -14L30 68M26 -14L-30 68" stroke="#cfd5e6" stroke-width="9"/></g>
+<g stroke="#10121c" stroke-width="6"><circle cx="172" cy="150" r="36" fill="#4fd6ad"/><circle cx="555" cy="72" r="36" fill="#ffd83d"/><circle cx="728" cy="270" r="36" fill="#fff"/></g>
+<g fill="#10121c" font-size="44"><text x="172" y="166">1</text><text x="555" y="88">2</text><text x="728" y="286">3</text></g>
+</svg>
