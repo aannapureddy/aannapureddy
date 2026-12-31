@@ -1,6 +1,6 @@
 ---
 layout: page
-title: About
+title: "About Arjun Annapureddy"
 subtitle: "Pronounced aar·jn. Start off strong and sort of just clobber together the end."
 permalink: /about/
 ---
