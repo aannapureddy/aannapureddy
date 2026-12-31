@@ -1,0 +1,61 @@
+/* Issue: "The Wake Window Is a Guess". Teal is asleep, amber is awake, as in the app. */
+.layout-post, .layout-home { --nap-sleep: #2e857c; --nap-awake: #d98722; }
+
+/* hero: one day as a strip of awake (amber) and asleep (teal) */
+.layout-post .hero--mesh .hero__bg::after, .layout-home .hero--mesh .hero__bg::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 10px; z-index: 1; pointer-events: none;
+  background: linear-gradient(to right,
+    #2e857c 0 14%, #e0933a 0 22%, #2e857c 0 28%, #e0933a 0 38%, #2e857c 0 46%, #e0933a 0 55%,
+    #2e857c 0 60%, #e0933a 0 71%, #2e857c 0 76%, #e0933a 0 86%, #2e857c 0);
+}
+
+/* phone crops: picture beside its caption */
+.prose .nap-shot { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.5rem; align-items: end; }
+.prose .nap-shot img { width: 100%; height: auto; border-radius: 18px; margin: 0; box-shadow: var(--shadow); }
+.prose .nap-shot figcaption { margin: 0; text-align: left; }
+@media (max-width: 560px) {
+  .prose .nap-shot { grid-template-columns: 1fr; gap: .8rem; }
+  .prose .nap-shot img { max-width: 21rem; }
+}
+
+/* naps a day, average and range */
+.prose .nap-range { font-family: var(--font-ui); font-size: .88rem; }
+.nap-range__row { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: .8rem; margin: .5rem 0; }
+.nap-range__bar { position: relative; height: 34px; border-radius: 8px; background: color-mix(in oklab, var(--fg) 6%, transparent); }
+.nap-range__bar i { position: absolute; inset: 0 calc(100% - var(--hi) * 20%) 0 calc(var(--lo) * 20%); border-radius: 8px; background: color-mix(in oklab, var(--nap-sleep) 45%, transparent); }
+.nap-range__bar b { position: absolute; top: 50%; left: calc(var(--mid) * 20%); transform: translate(-50%, -50%); padding: .1em .55em; border-radius: 99px; color: #fff; background: #1f6159; }
+.nap-range__axis { margin-top: 0; color: var(--muted); }
+.nap-range__axis div { display: flex; justify-content: space-between; }
+.nap-range__axis em { font-style: normal; width: 0; display: flex; justify-content: center; }
+
+/* widgets */
+.widget.is-live .widget__stage:has(.nap) { min-height: 0; }
+.nap { font-family: var(--font-ui); }
+.nap__controls { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: end; margin-bottom: 1rem; }
+.nap__slider { display: grid; gap: .35rem; flex: 1 1 9.5rem; font-size: .85rem; color: var(--fg-2); }
+.nap__slider b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.nap__slider input, .nap__slider select { width: 100%; }
+.nap__big { margin: 0 0 .4rem; font-size: 1.15rem; }
+.nap__big b { color: var(--accent-ink); font-size: 1.5rem; white-space: nowrap; }
+.nap__note { margin: .6rem 0 0; font-size: .92rem; color: var(--fg-2); }
+.nap__note b { color: var(--fg); }
+.nap svg { display: block; width: 100%; height: auto; }
+.nap text { font-family: var(--font-ui); }
+.nap .nap-lab { font-size: 14px; font-weight: 600; fill: var(--fg); }
+.nap .nap-num { font-size: 18px; font-weight: 700; fill: var(--fg); }
+.nap .nap-tick { font-size: 12.5px; fill: var(--fg-2); }
+.nap-track { fill: color-mix(in oklab, var(--fg) 9%, transparent); }
+.nap-sleep { fill: color-mix(in oklab, var(--nap-sleep) 50%, transparent); }
+.nap-wide { fill: color-mix(in oklab, var(--nap-sleep) 16%, transparent); }
+.nap-fixed { fill: color-mix(in oklab, var(--nap-sleep) 26%, transparent); }
+.nap-stem, .nap-axis { stroke: var(--muted); stroke-width: 1.5; }
+.nap-mark { stroke: var(--fg); stroke-width: 4; stroke-linecap: round; }
+.nap-mark--thin { stroke-width: 1.5; }
+.nap-table { fill: var(--nap-awake); }
+.nap-own, .nap-in { fill: var(--nap-sleep); }
+.nap-mid { fill: color-mix(in oklab, var(--nap-sleep) 55%, var(--surface)); stroke: var(--nap-sleep); }
+.nap-out { fill: var(--nap-awake); }
+[data-theme="dark"] .nap, [data-theme="dark"] .nap-range { --nap-sleep: #5fb5a6; --nap-awake: #f0b06a; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) :is(.nap, .nap-range) { --nap-sleep: #5fb5a6; --nap-awake: #f0b06a; }
+}
