@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" font-family="Inter, system-ui, sans-serif" font-size="15">
+  <rect width="720" height="300" rx="14" fill="#101614"/>
+  <rect x="220" y="40" width="280" height="200" fill="#8cc7b7" opacity=".1"/>
+  <g stroke="#2b3632"><path d="M80 200H680M80 80H680"/></g>
+  <g fill="#a9b5b0"><text x="66" y="205" text-anchor="end">90</text><text x="66" y="85" text-anchor="end">120</text><text x="80" y="30">minutes awake</text><text x="220" y="268" text-anchor="middle">a week before</text><text x="360" y="268" text-anchor="middle">4 months</text><text x="500" y="268" text-anchor="middle">a week after</text></g>
+  <path d="M80 200H360V80H680" fill="none" stroke="#f3bd7e" stroke-width="3" stroke-dasharray="7 6"/>
+  <path d="M80 200H220L500 80H680" fill="none" stroke="#8cc7b7" stroke-width="5" stroke-linejoin="round"/>
+  <text x="350" y="112" text-anchor="end" fill="#f3bd7e" font-weight="600">Age chart</text>
+  <text x="436" y="140" fill="#8cc7b7" font-weight="600">Nodkin</text>
+</svg>
