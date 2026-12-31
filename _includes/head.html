@@ -3,6 +3,13 @@
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();</script>
 {%- seo -%}
+{%- if page.layout == "home" or page.url == "/about/" %}
+{%- capture github_url %}https://github.com/{{ site.github_username }}{% endcapture %}
+{%- capture linkedin_url %}https://www.linkedin.com/in/{{ site.linkedin_username }}/{% endcapture %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":{{ site.author.name | jsonify }},"url":{{ "/" | absolute_url | jsonify }},"sameAs":[{{ github_url | jsonify }},{{ linkedin_url | jsonify }},"https://pypi.org/project/faux-sures/"]}
+</script>
+{%- endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
